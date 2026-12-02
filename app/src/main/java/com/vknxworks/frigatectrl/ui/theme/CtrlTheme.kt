@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.frigatectrl.R
 
 // "Ctrl / Signal": the look every Ctrl app shares. Follows the phone's dark / light setting, one accent,
-// the system font for text and JetBrains Mono for numbers, labels and the wordmark. Both fonts are bundled
+// the system font for text and JetBrains Mono for numbers, labels and the wordmark. JetBrains Mono is bundled
 // (SIL OFL 1.1, see assets/licenses), nothing is downloaded.
 
 /** Every colour of one mode (Signal Dark or Signal Light). */
@@ -144,14 +144,10 @@ object CtrlColors {
 /** The current palette, for components that prefer a CompositionLocal. Provided by [FrigateTheme]. */
 val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
 
-/** The two bundled typefaces. */
+/** The two typefaces: the system font and the bundled JetBrains Mono. */
 object CtrlFonts {
-    val Grotesk = FontFamily(
-        instrumentSansFont(400),
-        instrumentSansFont(500),
-        instrumentSansFont(600),
-        instrumentSansFont(700),
-    )
+    /** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+    val Grotesk: FontFamily = FontFamily.Default
     val Mono = FontFamily(
         Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
         Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
@@ -172,21 +168,29 @@ object CtrlType {
     val HeroNumber = TextStyle(fontFamily = CtrlFonts.Grotesk, fontSize = 64.sp, letterSpacing = (-0.05).em, fontWeight = FontWeight.Bold, lineHeight = 60.sp)
 }
 
+private fun sans(size: Int, weight: FontWeight, tracking: Double = 0.0, line: Int? = null) = TextStyle(
+    fontFamily = CtrlFonts.Grotesk,
+    fontWeight = weight,
+    fontSize = size.sp,
+    letterSpacing = tracking.em,
+    lineHeight = (line ?: (size * 1.3).toInt()).sp,
+)
+
 val CtrlTypography = Typography(
-    displayLarge = instrumentSans(56, FontWeight.Bold, -0.04, 56),
-    displayMedium = instrumentSans(44, FontWeight.Bold, -0.04, 46),
-    displaySmall = instrumentSans(36, FontWeight.Bold, -0.035, 40),
-    headlineLarge = instrumentSans(40, FontWeight.Bold, -0.035, 42),
-    headlineMedium = instrumentSans(28, FontWeight.Bold, -0.03, 32),
-    headlineSmall = instrumentSans(24, FontWeight.Bold, -0.02, 28),
-    titleLarge = instrumentSans(20, FontWeight.SemiBold, -0.01),
-    titleMedium = instrumentSans(18, FontWeight.SemiBold),
-    titleSmall = instrumentSans(15, FontWeight.SemiBold),
-    bodyLarge = instrumentSans(16, FontWeight.Normal),
-    bodyMedium = instrumentSans(14, FontWeight.Normal),
-    bodySmall = instrumentSans(12, FontWeight.Normal),
-    labelLarge = instrumentSans(14, FontWeight.SemiBold),
-    labelMedium = instrumentSans(12, FontWeight.Medium),
+    displayLarge = sans(56, FontWeight.Bold, -0.04, 56),
+    displayMedium = sans(44, FontWeight.Bold, -0.04, 46),
+    displaySmall = sans(36, FontWeight.Bold, -0.035, 40),
+    headlineLarge = sans(40, FontWeight.Bold, -0.035, 42),
+    headlineMedium = sans(28, FontWeight.Bold, -0.03, 32),
+    headlineSmall = sans(24, FontWeight.Bold, -0.02, 28),
+    titleLarge = sans(20, FontWeight.SemiBold, -0.01),
+    titleMedium = sans(18, FontWeight.SemiBold),
+    titleSmall = sans(15, FontWeight.SemiBold),
+    bodyLarge = sans(16, FontWeight.Normal),
+    bodyMedium = sans(14, FontWeight.Normal),
+    bodySmall = sans(12, FontWeight.Normal),
+    labelLarge = sans(14, FontWeight.SemiBold),
+    labelMedium = sans(12, FontWeight.Medium),
     labelSmall = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 11.sp, letterSpacing = 0.12.em, fontWeight = FontWeight.Medium, lineHeight = 14.sp),
 )
 
