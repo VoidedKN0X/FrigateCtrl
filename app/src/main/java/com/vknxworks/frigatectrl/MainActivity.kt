@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import com.vknxworks.frigatectrl.ui.theme.PulseStatusBarHost
 import com.vknxworks.frigatectrl.ui.theme.pulseGlow
 import com.vknxworks.frigatectrl.ui.theme.LocalCtrlColors
@@ -139,7 +140,7 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     }
-                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(this) }
+                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) { Root(this) }
                 }
             }
         }
@@ -259,7 +260,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     }
     if (lockVm.locked && App.prefs.isConfigured && inPip) {
         // Locked while floating: no camera, only a lock. Expanding the window shows the lock screen.
-        Box(Modifier.fillMaxSize().background(CtrlColors.Background), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().pulseBackground(), contentAlignment = Alignment.Center) {
             androidx.compose.material3.Icon(
                 Icons.Outlined.Lock,
                 stringResource(R.string.pip_locked),
@@ -426,7 +427,7 @@ private fun HomeScreen(
     // Lists scroll underneath the floating bar, so they only need room to clear it at the end.
     val contentBottom = navBottom + CtrlBottomBarMargin + CtrlBottomBarHeight + 8.dp
 
-    Box(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Box(Modifier.fillMaxSize().pulseBackground()) {
         Box(Modifier.fillMaxSize()) {
             AnimatedContent(
                 targetState = tab,

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui.lock
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -288,7 +289,7 @@ fun PinPadScreen(
     KeepOutOfScreenshots()
     // No other app's floating window over the PIN pad, and no reading it by apps that aren't accessibility tools.
     com.vknxworks.frigatectrl.GuardedWindow(sensitive = true)
-    Surface(Modifier.fillMaxSize(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.foundation.background
@@ -148,7 +149,7 @@ fun CamerasScreen(
     PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = { refreshing = true; reload++ },
-        modifier = Modifier.fillMaxSize().background(CtrlColors.Background),
+        modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
         LazyVerticalGrid(
             columns = if (settings.gridColumns == 0) GridCells.Adaptive(300.dp) else GridCells.Fixed(settings.gridColumns),

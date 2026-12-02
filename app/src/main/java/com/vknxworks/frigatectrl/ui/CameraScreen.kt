@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.content.res.Configuration
 import org.json.JSONObject
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -302,7 +303,7 @@ private fun LiveScreen(
     val hasPtz = p != null && (p.panTilt || p.zoom || p.focus)
     val hasPresets = p != null && p.presets.isNotEmpty()
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         // ---- compact header ----
         CtrlSubTopBar(
             title = info?.displayName ?: camera,

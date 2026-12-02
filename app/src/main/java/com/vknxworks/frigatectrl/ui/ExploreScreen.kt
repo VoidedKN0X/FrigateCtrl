@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -132,7 +133,7 @@ fun ExploreScreen(onYou: () -> Unit, onOpenAt: (camera: String, time: Double) ->
     PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = { refreshing = true; reload++ },
-        modifier = Modifier.fillMaxSize().background(CtrlColors.Background),
+        modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
         LazyColumn(
             contentPadding = PaddingValues(top = top, bottom = bottomPadding + 16.dp),

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,7 +223,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
         )
     }
 
-    Box(Modifier.fillMaxSize().background(CtrlColors.Background), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().pulseBackground(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 520.dp).fillMaxSize().safeDrawingPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),

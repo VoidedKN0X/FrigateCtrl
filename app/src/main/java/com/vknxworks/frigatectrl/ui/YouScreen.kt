@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -134,7 +135,7 @@ fun YouScreen(onBack: () -> Unit, onSettings: () -> Unit, onServer: () -> Unit, 
     val host = prefs.baseUrl.removePrefix("https://").removePrefix("http://").trimEnd('/')
     val username = prefs.username.trim().ifEmpty { null }
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         // Close button, centred mono label, as in every Ctrl app's profile page.
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),

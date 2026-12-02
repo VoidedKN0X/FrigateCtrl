@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.BorderStroke
@@ -154,7 +155,7 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         val list = exports
         val running = list.orEmpty().count { it.inProgress }
         TabTitle(
@@ -398,7 +399,7 @@ fun ExportPlayerScreen(e: ExportItem, onClose: () -> Unit) {
     }
     DisposableEffect(player) { onDispose { player.release() } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         CtrlSubTopBar(
             title = e.name.ifBlank { AlertNotifier.cameraLabel(e.camera) },
             onBack = onClose,

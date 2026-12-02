@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +92,7 @@ fun WallScreen(birdseye: Boolean, group: String?, onOpen: (String) -> Unit, onBa
     KeepScreenOn(App.settings.keepScreenOn)
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         CtrlSubTopBar(
             title = stringResource(if (birdseye) R.string.wall_birdseye else R.string.wall_title),
             onBack = onBack,

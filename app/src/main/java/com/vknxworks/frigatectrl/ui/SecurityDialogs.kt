@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -146,7 +147,7 @@ fun ConnectionSecurityCheck(onDone: () -> Unit, onServerSettings: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val host = remember { prefs.baseUrl.toHttpUrlOrNull()?.host ?: prefs.baseUrl }
 
-    Box(Modifier.fillMaxSize().background(cs.background), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().pulseBackground(), contentAlignment = Alignment.Center) {
         if (prefs.isHttp) {
             HttpWarningDialog(
                 host = host,

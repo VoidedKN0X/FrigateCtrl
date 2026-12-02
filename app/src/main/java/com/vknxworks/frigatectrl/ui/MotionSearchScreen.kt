@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -135,7 +136,7 @@ fun MotionSearchScreen(camera: String, onBack: () -> Unit, onOpenAt: (Double) ->
 
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val timeFormat = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM) }
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         CtrlSubTopBar(
             title = AlertNotifier.cameraLabel(camera),
             onBack = onBack,

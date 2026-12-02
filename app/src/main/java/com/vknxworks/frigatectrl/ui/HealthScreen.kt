@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -79,7 +80,7 @@ fun HealthScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         // ---- series tab title, with the live status under it ----
         TabTitle(
             stringResource(R.string.system_health), onYou, Modifier.statusBarsPadding(),

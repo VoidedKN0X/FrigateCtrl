@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import com.vknxworks.frigatectrl.ui.theme.PulseAccent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -109,7 +110,7 @@ fun SettingsScreen(onBack: () -> Unit, onNotifications: () -> Unit = {}) {
     val bioAvailable = remember { biometricAvailable(ctx) }
 
     // The Appearance group (theme and wallpaper colours) is gone: every Ctrl app is dark only now.
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         CtrlSubTopBar(
             title = stringResource(R.string.settings),
             onBack = onBack,

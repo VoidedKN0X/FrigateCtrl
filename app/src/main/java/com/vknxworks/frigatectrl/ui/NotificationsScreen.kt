@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -133,7 +134,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
     val push by Push.status.collectAsState()
     LaunchedEffect(n.push, tick) { Push.load(ctx, n.push) }
 
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Column(Modifier.fillMaxSize().pulseBackground()) {
         CtrlSubTopBar(
             title = stringResource(R.string.notifications),
             onBack = onBack,

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.coroutineScope
 import android.content.res.Configuration
 import androidx.compose.ui.graphics.graphicsLayer
@@ -441,7 +442,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     }
 
     if (landscape) {
-        Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+        Column(Modifier.fillMaxSize().pulseBackground()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 video(Modifier.fillMaxSize())
                 Row(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -457,7 +458,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
             Column(Modifier.navigationBarsPadding()) { controls() }
         }
     } else {
-        Column(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+        Column(Modifier.fillMaxSize().pulseBackground()) {
             // ---- compact header ----
             CtrlSubTopBar(
                 title = info?.displayName ?: camera,
