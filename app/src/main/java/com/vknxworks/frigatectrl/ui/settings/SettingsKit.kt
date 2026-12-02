@@ -67,14 +67,12 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = gutter, vertical = 10.dp)) {
         if (title != null) {
-            CtrlSectionLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlSectionLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlShape.Card)
-                .background(CtrlColors.Surface)
-                .border(1.dp, CtrlColors.Outline, CtrlShape.Card),
+                .clip(CtrlShape.Card),
         ) {
             val counter = remember { GroupRowCounter() }
             CompositionLocalProvider(LocalGroupRowIndex provides counter) { content() }
@@ -84,7 +82,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.PulseAccent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -54,6 +55,8 @@ val Status: StatusColors
  */
 @Composable
 fun FrigateTheme(content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val dark = isSystemInDarkTheme()
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     // Set before anything below reads it, so the whole tree draws with the right palette.

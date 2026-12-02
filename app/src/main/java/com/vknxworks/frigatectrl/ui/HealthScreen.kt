@@ -214,18 +214,18 @@ private fun OverviewCard(service: JSONObject?, s: JSONObject) {
         label = stringResource(R.string.health_detection_fps),
         trailingLabel = stringResource(R.string.you_frigate_version, version.substringBefore('-')),
     ) {
-        Text(fmt1(s.optDouble("detection_fps", 0.0)), style = CtrlType.HeroNumber, color = CtrlColors.OnAccent)
+        Text(fmt1(s.optDouble("detection_fps", 0.0)), style = CtrlType.HeroNumber, color = CtrlColors.Text)
         Text(
             stringResource(R.string.health_uptime, duration(uptime)),
-            style = CtrlType.Mono, color = CtrlColors.OnAccent,
+            style = CtrlType.Mono, color = CtrlColors.Text,
         )
         if (latest.isNotBlank() && latest != "disabled" && version.isNotBlank() &&
             !version.startsWith(latest) && latest.first().isDigit()
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.NewReleases, null, tint = CtrlColors.OnAccent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.NewReleases, null, tint = CtrlColors.Text, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.health_update, latest), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                    color = CtrlColors.OnAccent, modifier = Modifier.padding(start = 6.dp))
+                    color = CtrlColors.Text, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

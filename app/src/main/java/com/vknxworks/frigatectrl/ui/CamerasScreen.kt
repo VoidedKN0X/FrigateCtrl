@@ -179,12 +179,12 @@ fun CamerasScreen(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             "%02d".format(totalAlerts.coerceAtMost(99)),
-                            style = CtrlType.HeroNumber, color = CtrlColors.OnAccent,
+                            style = CtrlType.HeroNumber, color = CtrlColors.Text,
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             pluralStringResource(R.plurals.hero_alerts_unit, totalAlerts),
-                            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.OnAccent,
+                            fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }

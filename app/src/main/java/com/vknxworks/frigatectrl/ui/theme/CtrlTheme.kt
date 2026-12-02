@@ -62,11 +62,11 @@ data class CtrlPalette(
  */
 object CtrlColors {
     /** Accent fill: hero cards, primary buttons, the selected tab, switch tracks, PIN dots. Same in both modes. */
-    val Accent = Color(0xFFF472B6)
+    val Accent get() = PulseAccent.fill(Color(0xFFF472B6))
     /** Content on the accent fill. */
     val OnAccent = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -88,7 +88,7 @@ object CtrlColors {
         pinEmpty = Color(0xFF2E2F35),
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -100,7 +100,7 @@ object CtrlColors {
         muted = Color(0xFF5E626C),
         inactive = Color(0xFF747882),
         // The fill accent is too pale for text on white.
-        accentText = Color(0xFFBE185D),
+        accentText = PulseAccent.ink(Color(0xFFBE185D)),
         error = Color(0xFFD12B4A),
         onError = Color(0xFFFFFFFF),
         errorContainer = Color(0xFFFBE9E9),
