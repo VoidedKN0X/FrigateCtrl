@@ -140,7 +140,7 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     }
-                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) { Root(this) }
+                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) { Root(this) }
                 }
             }
         }

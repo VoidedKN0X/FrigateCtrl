@@ -258,7 +258,6 @@ fun CtrlHeroCard(
         Column(
             modifier
                 .fillMaxWidth()
-                .clip(CtrlShape.Hero)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
