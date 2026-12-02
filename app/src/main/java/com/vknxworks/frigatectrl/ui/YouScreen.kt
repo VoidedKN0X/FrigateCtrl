@@ -114,7 +114,7 @@ fun TabTitle(
         }
         Column(Modifier.padding(start = side, end = side, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (label != null) CtrlSectionLabel(label)
-            Text(title, style = MaterialTheme.typography.headlineLarge, color = CtrlColors.Text)
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text)
             subtitle?.invoke(this)
         }
     }

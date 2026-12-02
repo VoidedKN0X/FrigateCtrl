@@ -2,6 +2,7 @@
 
 package com.vknxworks.frigatectrl.ui.components
 
+import androidx.compose.ui.draw.shadow
 import com.vknxworks.frigatectrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -194,7 +195,7 @@ fun CtrlSquareButton(
 }
 
 /**
- * Top bar of a detail screen: a square back button and the title in Instrument Sans, an optional
+ * Top bar of a detail screen: a square back button and the title in the system font, an optional
  * line under it, and actions on the right.
  */
 @Composable
@@ -456,44 +457,45 @@ val CtrlBottomBarMargin: Dp = 28.dp
 @Composable
 fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .height(CtrlBottomBarHeight)
-            .clip(CtrlShape.Card)
-            .background(CtrlColors.Surface.copy(alpha = 0.92f))
-            .border(1.dp, CtrlColors.ControlOutline, CtrlShape.Card)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        tabs.forEachIndexed { i, tab ->
-            val isSel = i == selected
-            val shape = RoundedCornerShape(percent = 50)
-            Row(
-                Modifier
-                    .height(48.dp)
-                    .then(if (isSel) Modifier else Modifier.width(48.dp))
-                    .clip(shape)
-                    .background(if (isSel) PulseColors.Strong else Color.Transparent)
-                    .selectable(selected = isSel, role = Role.Tab) {
-                        if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(i)
+    // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier
+                .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(PulseColors.Bar)
+                .padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            tabs.forEachIndexed { i, tab ->
+                val isSel = i == selected
+                val shape = RoundedCornerShape(percent = 50)
+                Row(
+                    Modifier
+                        .height(48.dp)
+                        .then(if (isSel) Modifier else Modifier.width(48.dp))
+                        .clip(shape)
+                        .background(if (isSel) PulseColors.Strong else Color.Transparent)
+                        .selectable(selected = isSel, role = Role.Tab) {
+                            if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(i)
+                        }
+                        .animateContentSize()
+                        .padding(horizontal = if (isSel) 18.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        tab.icon, if (isSel) null else tab.label,
+                        Modifier.size(if (isSel) 18.dp else 20.dp),
+                        tint = if (isSel) PulseColors.OnStrong else CtrlColors.Muted,
+                    )
+                    if (isSel) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(tab.label, color = PulseColors.OnStrong, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
-                    .animateContentSize()
-                    .padding(horizontal = if (isSel) 18.dp else 0.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    tab.icon, if (isSel) null else tab.label,
-                    Modifier.size(if (isSel) 18.dp else 20.dp),
-                    tint = if (isSel) PulseColors.OnStrong else CtrlColors.Muted,
-                )
-                if (isSel) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(tab.label, color = PulseColors.OnStrong, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

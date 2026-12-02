@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.frigatectrl.R
 
 // "Ctrl / Signal": the look every Ctrl app shares. Follows the phone's dark / light setting, one accent,
-// Instrument Sans for text and JetBrains Mono for numbers, labels and the wordmark. Both fonts are bundled
+// the system font for text and JetBrains Mono for numbers, labels and the wordmark. Both fonts are bundled
 // (SIL OFL 1.1, see assets/licenses), nothing is downloaded.
 
 /** Every colour of one mode (Signal Dark or Signal Light). */
@@ -172,14 +172,6 @@ object CtrlType {
     val HeroNumber = TextStyle(fontFamily = CtrlFonts.Grotesk, fontSize = 64.sp, letterSpacing = (-0.05).em, fontWeight = FontWeight.Bold, lineHeight = 60.sp)
 }
 
-private fun instrumentSans(size: Int, weight: FontWeight, tracking: Double = 0.0, line: Int? = null) = TextStyle(
-    fontFamily = CtrlFonts.Grotesk,
-    fontWeight = weight,
-    fontSize = size.sp,
-    letterSpacing = tracking.em,
-    lineHeight = (line ?: (size * 1.3).toInt()).sp,
-)
-
 val CtrlTypography = Typography(
     displayLarge = instrumentSans(56, FontWeight.Bold, -0.04, 56),
     displayMedium = instrumentSans(44, FontWeight.Bold, -0.04, 46),
@@ -265,13 +257,3 @@ fun ctrlColorScheme(p: CtrlPalette): ColorScheme {
     )
 }
 
-/**
- * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
- * app uses, instead of a separate file for each.
- */
-@OptIn(ExperimentalTextApi::class)
-private fun instrumentSansFont(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
