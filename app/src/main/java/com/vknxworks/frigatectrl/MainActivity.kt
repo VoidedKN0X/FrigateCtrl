@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl
 
+import com.vknxworks.frigatectrl.ui.theme.PulseStatusBarHost
 import com.vknxworks.frigatectrl.ui.theme.pulseGlow
 import com.vknxworks.frigatectrl.ui.theme.LocalCtrlColors
 import android.content.Intent
@@ -113,31 +114,33 @@ class MainActivity : FragmentActivity() {
         DeepLinks.handle(this, intent)
         setContent {
             FrigateTheme {
-                // "Hide in screenshots" (off by default, independent of the app lock). Sign-in, the lock screen and
-                // PIN screens are always kept out of screenshots.
-                val secure = App.lock.hideScreenshots || SecureScreens.active > 0
-                // "Hide in recent apps", and always with the app lock on: a blank card instead of a snapshot.
-                val blankRecents = App.lock.hideRecents || App.vault.enabled
-                LaunchedEffect(blankRecents) { setRecentsScreenshotEnabled(!blankRecents) }
-                LaunchedEffect(secure) {
-                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
-                // Lock, PIN and confirmation screens: other apps' floating windows (chat heads, overlays) are hidden
-                // so they can't cover or fake a button. Never while the video floats in picture-in-picture.
-                val inPip = com.vknxworks.frigatectrl.ui.rememberIsInPip()
-                val hideOverlays = SecureScreens.noOverlays > 0 && !inPip
-                LaunchedEffect(hideOverlays) { runCatching { window.setHideOverlayWindows(hideOverlays) } }
-                // Lock and PIN screens: only real accessibility tools (screen readers) can read them.
-                val sensitive = SecureScreens.sensitive > 0
-                LaunchedEffect(sensitive) {
-                    runCatching {
-                        window.decorView.setAccessibilityDataSensitive(
-                            if (sensitive) View.ACCESSIBILITY_DATA_SENSITIVE_YES else View.ACCESSIBILITY_DATA_SENSITIVE_AUTO,
-                        )
+                PulseStatusBarHost(LocalCtrlColors.current.isDark) {
+                    // "Hide in screenshots" (off by default, independent of the app lock). Sign-in, the lock screen and
+                    // PIN screens are always kept out of screenshots.
+                    val secure = App.lock.hideScreenshots || SecureScreens.active > 0
+                    // "Hide in recent apps", and always with the app lock on: a blank card instead of a snapshot.
+                    val blankRecents = App.lock.hideRecents || App.vault.enabled
+                    LaunchedEffect(blankRecents) { setRecentsScreenshotEnabled(!blankRecents) }
+                    LaunchedEffect(secure) {
+                        if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
+                    // Lock, PIN and confirmation screens: other apps' floating windows (chat heads, overlays) are hidden
+                    // so they can't cover or fake a button. Never while the video floats in picture-in-picture.
+                    val inPip = com.vknxworks.frigatectrl.ui.rememberIsInPip()
+                    val hideOverlays = SecureScreens.noOverlays > 0 && !inPip
+                    LaunchedEffect(hideOverlays) { runCatching { window.setHideOverlayWindows(hideOverlays) } }
+                    // Lock and PIN screens: only real accessibility tools (screen readers) can read them.
+                    val sensitive = SecureScreens.sensitive > 0
+                    LaunchedEffect(sensitive) {
+                        runCatching {
+                            window.decorView.setAccessibilityDataSensitive(
+                                if (sensitive) View.ACCESSIBILITY_DATA_SENSITIVE_YES else View.ACCESSIBILITY_DATA_SENSITIVE_AUTO,
+                            )
+                        }
+                    }
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(this) }
                 }
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Root(this) }
             }
         }
     }
