@@ -2,6 +2,7 @@
 
 package com.vknxworks.frigatectrl.ui.components
 
+import com.vknxworks.frigatectrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
@@ -189,7 +190,7 @@ fun CtrlSquareButton(
         if (badge != null && badge > 0) {
             Box(
                 Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).heightIn(min = 18.dp).widthIn(min = 18.dp)
-                    .clip(RoundedCornerShape(6.dp)).background(CtrlColors.Accent).padding(horizontal = 4.dp),
+                    .clip(RoundedCornerShape(percent = 50)).background(CtrlColors.Accent).padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -202,7 +203,7 @@ fun CtrlSquareButton(
 }
 
 /**
- * Top bar of a detail screen: a square back button and the title in Space Grotesk, an optional
+ * Top bar of a detail screen: a square back button and the title in Instrument Sans, an optional
  * line under it, and actions on the right.
  */
 @Composable
@@ -345,13 +346,13 @@ fun CtrlSwitch(
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(percent = 50))
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .alpha(if (enabled) 1f else 0.4f)
             .background(track)
             .padding(4.dp),
     ) {
-        Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(7.dp)).background(knob))
+        Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
     }
 }
 
@@ -423,18 +424,18 @@ fun CtrlChip(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier
             .height(36.dp)
             .clip(shape)
-            .background(if (selected) CtrlColors.Accent else CtrlColors.Surface)
+            .background(if (selected) PulseColors.Strong else CtrlColors.Surface)
             .then(if (selected) Modifier else Modifier.border(1.dp, CtrlColors.ControlOutline, shape))
             .selectable(selected = selected, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (selected) CtrlColors.OnAccent else CtrlColors.Text
+        val fg = if (selected) PulseColors.OnStrong else CtrlColors.Text
         if (icon != null) {
             Icon(icon, null, Modifier.size(16.dp), tint = fg)
             Spacer(Modifier.width(6.dp))
@@ -446,7 +447,7 @@ fun CtrlChip(
 /** 6 dp progress bar: white fill (accent for the primary metric) on a dark track. */
 @Composable
 fun CtrlProgress(fraction: Float, modifier: Modifier = Modifier, color: Color = CtrlColors.ProgressFill) {
-    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(CtrlColors.ProgressTrack)) {
+    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(percent = 50)).background(CtrlColors.ProgressTrack)) {
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(color))
     }
 }
@@ -481,13 +482,13 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
     ) {
         tabs.forEachIndexed { i, tab ->
             val isSel = i == selected
-            val shape = RoundedCornerShape(16.dp)
+            val shape = RoundedCornerShape(percent = 50)
             Row(
                 Modifier
                     .height(48.dp)
                     .then(if (isSel) Modifier else Modifier.width(48.dp))
                     .clip(shape)
-                    .background(if (isSel) CtrlColors.Accent else Color.Transparent)
+                    .background(if (isSel) PulseColors.Strong else Color.Transparent)
                     .selectable(selected = isSel, role = Role.Tab) {
                         if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelect(i)
@@ -500,11 +501,11 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
                 Icon(
                     tab.icon, if (isSel) null else tab.label,
                     Modifier.size(if (isSel) 18.dp else 20.dp),
-                    tint = if (isSel) CtrlColors.OnAccent else CtrlColors.Muted,
+                    tint = if (isSel) PulseColors.OnStrong else CtrlColors.Muted,
                 )
                 if (isSel) {
                     Spacer(Modifier.width(8.dp))
-                    Text(tab.label, color = CtrlColors.OnAccent, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(tab.label, color = PulseColors.OnStrong, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

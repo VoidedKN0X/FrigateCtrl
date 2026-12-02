@@ -2,8 +2,8 @@
 <resources>
     <!-- Ctrl / Signal Dark: the window is the app's background colour from the very first frame. -->
     <style name="Theme.FrigateCtrl" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#08080A</item>
-        <item name="android:colorBackground">#08080A</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
         <item name="android:colorAccent">#B48CFF</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.vknxworks.frigatectrl.R
 
 // "Ctrl / Signal": the look every Ctrl app shares. Follows the phone's dark / light setting, one accent,
-// Space Grotesk for text and JetBrains Mono for numbers, labels and the wordmark. Both fonts are bundled
+// Instrument Sans for text and JetBrains Mono for numbers, labels and the wordmark. Both fonts are bundled
 // (SIL OFL 1.1, see assets/licenses), nothing is downloaded.
 
 /** Every colour of one mode (Signal Dark or Signal Light). */
@@ -62,53 +62,53 @@ data class CtrlPalette(
  */
 object CtrlColors {
     /** Accent fill: hero cards, primary buttons, the selected tab, switch tracks, PIN dots. Same in both modes. */
-    val Accent = Color(0xFFB48CFF)
+    val Accent = Color(0xFFF472B6)
     /** Content on the accent fill. */
-    val OnAccent = Color(0xFF08080A)
+    val OnAccent = Color(0xFF000000)
 
     val Dark = CtrlPalette(
         isDark = true,
-        background = Color(0xFF08080A),
-        surface = Color(0xFF141417),
-        raised = Color(0xFF1C1C21),
-        outline = Color(0xFF232328),
-        controlOutline = Color(0xFF2A2A2F),
-        divider = Color(0xFF1E1E23),
-        text = Color(0xFFF4F4F2),
-        muted = Color(0xFFA3A3AB),
-        inactive = Color(0xFF8C8C94),
+        background = Color(0xFF000000),
+        surface = Color(0xFF111215),
+        raised = Color(0xFF1A1B1F),
+        outline = Color(0xFF111215),
+        controlOutline = Color(0xFF1F2025),
+        divider = Color(0xFF1C1D22),
+        text = Color(0xFFF4F5F7),
+        muted = Color(0xFF8E929B),
+        inactive = Color(0xFF7A7E87),
         accentText = Accent,
-        error = Color(0xFFFF6B6B),
-        onError = Color(0xFF08080A),
+        error = Color(0xFFFB7185),
+        onError = Color(0xFF000000),
         errorContainer = Color(0xFF2A1517),
-        switchTrackOff = Color(0xFF2A2A30),
-        switchKnobOff = Color(0xFF8C8C94),
-        progressTrack = Color(0xFF26262C),
-        progressFill = Color(0xFFF4F4F2),
-        pinEmpty = Color(0xFF3A3A41),
+        switchTrackOff = Color(0xFF26272D),
+        switchKnobOff = Color(0xFF7A7E87),
+        progressTrack = Color(0xFF1F2025),
+        progressFill = Color(0xFFF4F5F7),
+        pinEmpty = Color(0xFF2E2F35),
     )
 
     val Light = CtrlPalette(
         isDark = false,
-        background = Color(0xFFF5F5F1),
+        background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
-        raised = Color(0xFFECECE7),
-        outline = Color(0xFFDEDED7),
-        controlOutline = Color(0xFFD2D2CA),
-        divider = Color(0xFFE6E6E0),
-        text = Color(0xFF0B0B0D),
-        muted = Color(0xFF5C5C64),
-        inactive = Color(0xFF74747C),
+        raised = Color(0xFFE9EBEF),
+        outline = Color(0xFFFFFFFF),
+        controlOutline = Color(0xFFD9DCE2),
+        divider = Color(0xFFECEEF1),
+        text = Color(0xFF111216),
+        muted = Color(0xFF5E626C),
+        inactive = Color(0xFF747882),
         // The fill accent is too pale for text on white.
-        accentText = Color(0xFF6A3BDB),
-        error = Color(0xFFD93636),
+        accentText = Color(0xFFBE185D),
+        error = Color(0xFFD12B4A),
         onError = Color(0xFFFFFFFF),
         errorContainer = Color(0xFFFBE9E9),
-        switchTrackOff = Color(0xFFDCDCD5),
-        switchKnobOff = Color(0xFF74747C),
-        progressTrack = Color(0xFFE2E2DC),
-        progressFill = Color(0xFF0B0B0D),
-        pinEmpty = Color(0xFFC9C9C1),
+        switchTrackOff = Color(0xFFDADDE3),
+        switchKnobOff = Color(0xFF747882),
+        progressTrack = Color(0xFFE3E6EA),
+        progressFill = Color(0xFF111216),
+        pinEmpty = Color(0xFFCDD1D8),
     )
 
     /** The current mode's palette; set by [FrigateTheme]. Snapshot state, so changes redraw everything. */
@@ -137,8 +137,8 @@ object CtrlColors {
 
     /** Video, camera pictures and the controls drawn over them stay dark in both modes. */
     val VideoScrim = Color(0xB808080A)
-    val OnVideo = Color(0xFFF4F4F2)
-    val VideoBackdrop = Color(0xFF08080A)
+    val OnVideo = Color(0xFFF4F5F7)
+    val VideoBackdrop = Color(0xFF000000)
 }
 
 /** The current palette, for components that prefer a CompositionLocal. Provided by [FrigateTheme]. */
@@ -147,10 +147,10 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
 /** The two bundled typefaces. */
 object CtrlFonts {
     val Grotesk = FontFamily(
-        groteskFont(400),
-        groteskFont(500),
-        groteskFont(600),
-        groteskFont(700),
+        instrumentSansFont(400),
+        instrumentSansFont(500),
+        instrumentSansFont(600),
+        instrumentSansFont(700),
     )
     val Mono = FontFamily(
         Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
@@ -163,16 +163,16 @@ object CtrlFonts {
 /** Text styles outside the Material type scale. */
 object CtrlType {
     /** Section labels: mono, 11 sp, wide tracking. Write the text in upper case. */
-    val Label = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 11.sp, letterSpacing = 0.16.em, fontWeight = FontWeight.Normal)
+    val Label = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 11.sp, letterSpacing = 0.em, fontWeight = FontWeight.Normal)
     /** The "FRIGATE/CTRL" wordmark. */
-    val Wordmark = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 13.sp, letterSpacing = 0.14.em, fontWeight = FontWeight.SemiBold)
+    val Wordmark = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 13.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold)
     /** Small mono readouts (addresses, times, counts). */
     val Mono = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 12.sp, fontWeight = FontWeight.Normal)
     /** Giant hero numbers. */
     val HeroNumber = TextStyle(fontFamily = CtrlFonts.Grotesk, fontSize = 64.sp, letterSpacing = (-0.05).em, fontWeight = FontWeight.Bold, lineHeight = 60.sp)
 }
 
-private fun grotesk(size: Int, weight: FontWeight, tracking: Double = 0.0, line: Int? = null) = TextStyle(
+private fun instrumentSans(size: Int, weight: FontWeight, tracking: Double = 0.0, line: Int? = null) = TextStyle(
     fontFamily = CtrlFonts.Grotesk,
     fontWeight = weight,
     fontSize = size.sp,
@@ -181,20 +181,20 @@ private fun grotesk(size: Int, weight: FontWeight, tracking: Double = 0.0, line:
 )
 
 val CtrlTypography = Typography(
-    displayLarge = grotesk(56, FontWeight.Bold, -0.04, 56),
-    displayMedium = grotesk(44, FontWeight.Bold, -0.04, 46),
-    displaySmall = grotesk(36, FontWeight.Bold, -0.035, 40),
-    headlineLarge = grotesk(40, FontWeight.Bold, -0.035, 42),
-    headlineMedium = grotesk(28, FontWeight.Bold, -0.03, 32),
-    headlineSmall = grotesk(24, FontWeight.Bold, -0.02, 28),
-    titleLarge = grotesk(20, FontWeight.SemiBold, -0.01),
-    titleMedium = grotesk(18, FontWeight.SemiBold),
-    titleSmall = grotesk(15, FontWeight.SemiBold),
-    bodyLarge = grotesk(16, FontWeight.Normal),
-    bodyMedium = grotesk(14, FontWeight.Normal),
-    bodySmall = grotesk(12, FontWeight.Normal),
-    labelLarge = grotesk(14, FontWeight.SemiBold),
-    labelMedium = grotesk(12, FontWeight.Medium),
+    displayLarge = instrumentSans(56, FontWeight.Bold, -0.04, 56),
+    displayMedium = instrumentSans(44, FontWeight.Bold, -0.04, 46),
+    displaySmall = instrumentSans(36, FontWeight.Bold, -0.035, 40),
+    headlineLarge = instrumentSans(40, FontWeight.Bold, -0.035, 42),
+    headlineMedium = instrumentSans(28, FontWeight.Bold, -0.03, 32),
+    headlineSmall = instrumentSans(24, FontWeight.Bold, -0.02, 28),
+    titleLarge = instrumentSans(20, FontWeight.SemiBold, -0.01),
+    titleMedium = instrumentSans(18, FontWeight.SemiBold),
+    titleSmall = instrumentSans(15, FontWeight.SemiBold),
+    bodyLarge = instrumentSans(16, FontWeight.Normal),
+    bodyMedium = instrumentSans(14, FontWeight.Normal),
+    bodySmall = instrumentSans(12, FontWeight.Normal),
+    labelLarge = instrumentSans(14, FontWeight.SemiBold),
+    labelMedium = instrumentSans(12, FontWeight.Medium),
     labelSmall = TextStyle(fontFamily = CtrlFonts.Mono, fontSize = 11.sp, letterSpacing = 0.12.em, fontWeight = FontWeight.Medium, lineHeight = 14.sp),
 )
 
@@ -266,12 +266,12 @@ fun ctrlColorScheme(p: CtrlPalette): ColorScheme {
 }
 
 /**
- * Space Grotesk at [weight], from the one variable font file (300 to 700): one file covers every weight the
+ * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
  * app uses, instead of a separate file for each.
  */
 @OptIn(ExperimentalTextApi::class)
-private fun groteskFont(weight: Int) = Font(
-    R.font.space_grotesk,
+private fun instrumentSansFont(weight: Int) = Font(
+    R.font.instrument_sans,
     FontWeight(weight),
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )

@@ -1,5 +1,7 @@
 package com.vknxworks.frigatectrl
 
+import com.vknxworks.frigatectrl.ui.theme.pulseGlow
+import com.vknxworks.frigatectrl.ui.theme.LocalCtrlColors
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
@@ -249,7 +251,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     // Locked as the app closes (Back, or swiped away): the window is going, so nothing new is drawn in it. The
     // app still starts locked next time.
     if (lockVm.locked && App.prefs.isConfigured && (activity.isFinishing || activity.isDestroyed)) {
-        Box(Modifier.fillMaxSize().background(CtrlColors.Background))
+        Box(Modifier.fillMaxSize().background(CtrlColors.Background).pulseGlow(LocalCtrlColors.current.isDark))
         return
     }
     if (lockVm.locked && App.prefs.isConfigured && inPip) {

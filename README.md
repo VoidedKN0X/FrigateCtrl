@@ -215,7 +215,7 @@ Found a security problem? Please don't open a public issue; see [SECURITY.md](SE
 
 ## The Ctrl series
 
-Native Android apps for self-hosted services and everyday tools, all with the same Ctrl / Signal design, in dark and light.
+Native Android apps for self-hosted services and everyday tools, all with the same Ctrl / Pulse design, in dark and light.
 
 | App | What it's for |
 | --- | --- |
@@ -267,5 +267,5 @@ FrigateCtrl is an independent app and isn't made by or affiliated with the Friga
 
 FrigateCtrl bundles two fonts, both under the [SIL Open Font License 1.1](https://openfontlicense.org) (the licence texts are in `app/src/main/assets/licenses/`):
 
-- [Space Grotesk](https://github.com/floriankarsten/space-grotesk) by Florian Karsten and the Space Grotesk Project Authors
+- [Instrument Sans](https://github.com/Instrument/instrument-sans) by Florian Karsten and the Instrument Sans Project Authors
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by JetBrains and the JetBrains Mono Project Authors
