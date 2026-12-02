@@ -4,6 +4,14 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.14.1 (2026-12-02)
+
+Built and checked by CI only: not yet run on a phone when it was published.
+
+### Fixed
+
+- **The "Colour from wallpaper" switch is in Settings now.** 3.14.0 described it but the switch itself was missing; it's under the "Hide in recent apps" switch.
+
 ## v3.14.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.theme.PulseAccent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -187,6 +188,10 @@ fun SettingsScreen(onBack: () -> Unit, onNotifications: () -> Unit = {}) {
                     Icons.Outlined.Layers, stringResource(R.string.hide_recents),
                     stringResource(R.string.hide_recents_subtitle), lock.hideRecents,
                 ) { lock.hideRecents = it }
+                Toggle(
+                    Icons.Outlined.Palette, stringResource(R.string.pulse_wallpaper),
+                    stringResource(R.string.pulse_wallpaper_subtitle), PulseAccent.enabled,
+                ) { PulseAccent.set(it) }
             }
 
             Section(stringResource(R.string.tab_cameras)) {
