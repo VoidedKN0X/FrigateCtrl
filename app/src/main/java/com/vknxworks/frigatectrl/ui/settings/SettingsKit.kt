@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.frigatectrl.ui.settings
+import com.vknxworks.frigatectrl.ui.theme.glass
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,7 +76,7 @@ fun Group(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlShape.Card),
+                .glass(),
         ) {
             val counter = remember { GroupRowCounter() }
             CompositionLocalProvider(LocalGroupRowIndex provides counter) { content() }

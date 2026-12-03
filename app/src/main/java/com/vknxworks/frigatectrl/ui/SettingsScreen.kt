@@ -193,6 +193,10 @@ fun SettingsScreen(onBack: () -> Unit, onNotifications: () -> Unit = {}) {
                     Icons.Outlined.Palette, stringResource(R.string.pulse_wallpaper),
                     stringResource(R.string.pulse_wallpaper_subtitle), PulseAccent.enabled,
                 ) { PulseAccent.set(it) }
+                Toggle(
+                    Icons.Outlined.Layers, stringResource(R.string.island_reduce_transparency),
+                    stringResource(R.string.island_reduce_transparency_subtitle), PulseAccent.reduceTransparency,
+                ) { PulseAccent.changeReduceTransparency(it) }
             }
 
             Section(stringResource(R.string.tab_cameras)) {

@@ -1,6 +1,11 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.vknxworks.frigatectrl.ui.components
+import com.vknxworks.frigatectrl.ui.theme.islandToggle
+import com.vknxworks.frigatectrl.ui.theme.islandTrack
+import com.vknxworks.frigatectrl.ui.theme.islandBar
+import com.vknxworks.frigatectrl.ui.theme.islandInset
+import com.vknxworks.frigatectrl.ui.theme.glass
 
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.frigatectrl.ui.theme.PulseColors
@@ -234,9 +239,9 @@ fun CtrlCard(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(CtrlShape.Card)
+            .glass()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(padding),
+            .padding(padding).islandInset(padding),
         verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
@@ -328,16 +333,16 @@ fun CtrlSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, label = "knob")
+    val knobX by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "knob")
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchTrackOff, label = "track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchKnobOff, label = "knobColor")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchKnobOff, label = "knobColor")
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
             .clip(RoundedCornerShape(percent = 50))
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
             .alpha(if (enabled) 1f else 0.4f)
-            .background(track)
+            .islandTrack(checked, track)
             .padding(4.dp),
     ) {
         Box(Modifier.offset(x = knobX).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
@@ -463,7 +468,7 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -476,7 +481,7 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
                         .height(48.dp)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .clip(shape)
-                        .background(if (isSel) PulseColors.Strong else Color.Transparent)
+                        .background(if (isSel) PulseColors.TabFill else Color.Transparent)
                         .selectable(selected = isSel, role = Role.Tab) {
                             if (!isSel) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onSelect(i)
@@ -489,11 +494,11 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
                     Icon(
                         tab.icon, if (isSel) null else tab.label,
                         Modifier.size(if (isSel) 18.dp else 20.dp),
-                        tint = if (isSel) PulseColors.OnStrong else CtrlColors.Muted,
+                        tint = if (isSel) PulseColors.TabInk else CtrlColors.Muted,
                     )
                     if (isSel) {
                         Spacer(Modifier.width(8.dp))
-                        Text(tab.label, color = PulseColors.OnStrong, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(tab.label, color = PulseColors.TabInk, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
