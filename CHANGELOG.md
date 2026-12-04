@@ -4,6 +4,16 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.19.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **A hidden easter egg.** Cats get a 🐾 behind their label in Explore.
+
+### Changed
+- **System fonts only.** The app no longer bundles its own fonts: numbers, IDs and other fixed-width text now use your phone's built-in monospace font, and everything else uses the system font as before. The app is a little smaller too.
+
 ## v3.18.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

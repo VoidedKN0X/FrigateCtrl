@@ -76,7 +76,8 @@ import java.util.Date
 
 private val EXPLORE_RANGES = listOf(24, 24 * 7, 24 * 30, 0)
 
-private fun prettyLabel(text: String) = text.replace('_', ' ').replaceFirstChar { it.uppercase() }
+// Easter egg: a cat gets a paw print.
+private fun prettyLabel(text: String) = text.replace('_', ' ').replaceFirstChar { it.uppercase() } + if (text == "cat") " 🐾" else ""
 
 /**
  * Explore: Frigate's tracked objects (every person, car, ... it followed), newest first, filtered by
