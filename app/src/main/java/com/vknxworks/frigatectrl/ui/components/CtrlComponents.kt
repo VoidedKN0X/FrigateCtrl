@@ -452,7 +452,7 @@ data class CtrlTab(val label: String, val icon: ImageVector)
 val CtrlBottomBarHeight: Dp = 64.dp
 
 /** Distance between the floating bottom bar and the bottom of the screen (above the navigation bar). */
-val CtrlBottomBarMargin: Dp = 28.dp
+val CtrlBottomBarMargin: Dp = 12.dp
 
 /**
  * Floating bottom navigation: 64 dp tall, 22 dp corners, translucent surface and a 1 dp border.
