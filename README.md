@@ -281,6 +281,4 @@ FrigateCtrl is an independent app and isn't made by or affiliated with the Friga
 
 ### Fonts
 
-FrigateCtrl bundles two fonts, both under the [SIL Open Font License 1.1](https://openfontlicense.org) (the licence texts are in `app/src/main/assets/licenses/`):
-
-- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by JetBrains and the JetBrains Mono Project Authors
+FrigateCtrl bundles no fonts: it uses your phone's own fonts.

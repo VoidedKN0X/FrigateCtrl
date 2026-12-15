@@ -13,8 +13,8 @@ android {
         targetSdk = 36
         // CI passes the run number so every build installs over the previous one.
         // Bump both to publish a new release (see CHANGELOG.md).
-        versionCode = 81
-        versionName = "3.19.1"
+        versionCode = 82
+        versionName = "3.19.2"
         // 64-bit ARM phones only (arm64-v8a), like every Ctrl app.
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -56,6 +56,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // UNSIGNED_RELEASE=true: no signing here at all, the output is app-release-unsigned.apk.
             signingConfig = if (unsignedRelease) null else (signingConfigs.findByName("release") ?: signingConfigs.getByName("debug"))
+        }
+        // Debug builds install next to the released app (their own id and data).
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
 

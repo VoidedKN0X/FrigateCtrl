@@ -1,5 +1,9 @@
 package com.vknxworks.frigatectrl
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import com.vknxworks.frigatectrl.ui.theme.PulseStatusBarHost
 import com.vknxworks.frigatectrl.ui.theme.pulseGlow
@@ -112,7 +116,11 @@ class MainActivity : FragmentActivity() {
             runCatching { Push.start(appCtx, App.notify.enabled && App.notify.push) }
         }
         // A tapped alert notification opens that camera's History (after unlocking, if the app is locked).
-        DeepLinks.handle(this, intent)
+        handledIntents = savedInstanceState?.getStringArrayList("handled_intents").orEmpty()
+        if (savedInstanceState == null || isNewIntent(intent)) {
+            markHandled(intent)
+            DeepLinks.handle(this, intent)
+        }
         setContent {
             FrigateTheme {
                 PulseStatusBarHost(LocalCtrlColors.current.isDark) {
@@ -140,7 +148,11 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     }
-                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) { Root(this) }
+                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
+                        // Sideways, the navigation buttons and the camera cutout sit at the left or right edge: the
+                        // screens keep clear of them (the background still runs edge to edge).
+                        androidx.compose.foundation.layout.Box(Modifier.windowInsetsPadding(sideInsets())) { Root(this@MainActivity) }
+                    }
                 }
             }
         }
@@ -149,7 +161,31 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        markHandled(intent)
         DeepLinks.handle(this, intent)
+    }
+
+    // Intents already taken, kept across process death: a task whose process Android ended in the background comes
+    // back with the intent that reopened it (a notification, a shortcut, a link) as its own, and that one must be
+    // taken; one taken before the process ended must not be taken twice. Only a hash of each is kept.
+    private var handledIntents: List<String> = emptyList()
+
+    private fun intentKey(i: android.content.Intent): String {
+        val raw = listOf(i.action, i.dataString, i.type, i.extras?.keySet()?.sorted()?.joinToString(",") { k -> "$k=${i.extras?.get(k)}" })
+            .joinToString("|")
+        return java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun isNewIntent(i: android.content.Intent?): Boolean =
+        i?.action != null && i.action != android.content.Intent.ACTION_MAIN && intentKey(i) !in handledIntents
+
+    private fun markHandled(i: android.content.Intent?) {
+        if (i != null) handledIntents = (handledIntents - intentKey(i) + intentKey(i)).takeLast(10)
+    }
+
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList("handled_intents", ArrayList(handledIntents))
     }
 
     private val lockVm: AppLockViewModel get() = ViewModelProvider(this)[AppLockViewModel::class.java]
@@ -451,3 +487,9 @@ private fun HomeScreen(
     }
 }
 
+
+/** The navigation bar and the display cutout when they sit at the left or right edge (phone on its side). */
+@Composable
+internal fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
+    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)

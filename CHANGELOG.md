@@ -4,6 +4,18 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.19.2 (2026-12-15)
+
+Checked on a phone (Android 17) against a test server: signing in, the four tabs, a camera's live view, Back, large text and landscape.
+
+### Fixed
+- **A tapped alert opens once.** After Android had closed FrigateCtrl in the background, coming back to it could open the alert's History again; an alert link the app already handled is never taken twice.
+- **Large text and display size: every tab fits.** The selected tab's label now gives way (it is left out when it doesn't fit whole) instead of pushing the last tab out of the bar. The tab keeps its name for TalkBack.
+- **Landscape: nothing sits under the navigation buttons or the camera cutout.** Screens now keep clear of the side the phone's navigation bar and cutout are on; the background still runs edge to edge.
+
+### Documentation
+- README: FrigateCtrl bundles no fonts (it uses your phone's), so the font licence section and the unused licence file are gone.
+
 ## v3.19.1 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

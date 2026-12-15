@@ -60,6 +60,9 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -476,8 +479,11 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
             tabs.forEachIndexed { i, tab ->
                 val isSel = i == selected
                 val shape = RoundedCornerShape(percent = 50)
+                // The selected tab's label gives way first (big fonts, display size, long translations): the other
+                // tabs keep their 48 dp and are never squeezed out of the bar.
+                var labelFits by remember(tab.label) { mutableStateOf(true) }
                 Row(
-                    Modifier
+                    (if (isSel) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
                         .then(if (isSel) Modifier else Modifier.width(48.dp))
                         .clip(shape)
@@ -492,13 +498,17 @@ fun CtrlBottomBar(tabs: List<CtrlTab>, selected: Int, onSelect: (Int) -> Unit, m
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Icon(
-                        tab.icon, if (isSel) null else tab.label,
+                        tab.icon, if (isSel && labelFits) null else tab.label,
                         Modifier.size(if (isSel) 18.dp else 20.dp),
                         tint = if (isSel) PulseColors.TabInk else CtrlColors.Muted,
                     )
-                    if (isSel) {
+                    // The label only when it fits whole (a cut-off "Ex…" helps nobody); the icon keeps the name for TalkBack.
+                    if (isSel && labelFits) {
                         Spacer(Modifier.width(8.dp))
-                        Text(tab.label, color = PulseColors.TabInk, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(
+                            tab.label, color = PulseColors.TabInk, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            softWrap = false, overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                        )
                     }
                 }
             }
