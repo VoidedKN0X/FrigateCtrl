@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui.lock
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.content.Context
@@ -418,6 +419,6 @@ private fun ConfirmKey(label: String, enabled: Boolean, modifier: Modifier, onCl
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontFamily = CtrlFonts.Grotesk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-            color = if (enabled) CtrlColors.OnAccent else CtrlColors.Inactive, maxLines = 1)
+            color = if (enabled) CtrlColors.OnAccent else CtrlColors.Inactive, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 1.sp))
     }
 }

@@ -107,7 +107,7 @@ fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color =
 /** "FRIGATE/CTRL" with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(name.lowercase().replaceFirstChar { it.uppercase() } + "Ctrl", modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** The 8 dp square status dot. */
@@ -277,7 +277,7 @@ fun CtrlHeroCard(
                 )
                 if (trailingLabel != null) Text(
                     trailingLabel, style = CtrlType.Label, fontWeight = FontWeight.SemiBold,
-                    color = CtrlColors.Text, maxLines = 1,
+                    color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             content()
@@ -314,12 +314,12 @@ fun CtrlListRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         leading?.invoke()
-        if (meta != null) Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1)
+        if (meta != null) Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = CtrlFonts.Grotesk, color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (status != null) Text(status, style = CtrlType.Label, letterSpacing = 0.1.sp, color = statusColor, maxLines = 1)
+        if (status != null) Text(status, style = CtrlType.Label, letterSpacing = 0.1.sp, color = statusColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (showDot) CtrlStatusDot(statusColor)
         trailing?.invoke()
     }
@@ -436,7 +436,7 @@ fun CtrlChip(
             Icon(icon, null, Modifier.size(16.dp), tint = fg)
             Spacer(Modifier.width(6.dp))
         }
-        Text(label, color = fg, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(label, color = fg, fontFamily = CtrlFonts.Grotesk, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

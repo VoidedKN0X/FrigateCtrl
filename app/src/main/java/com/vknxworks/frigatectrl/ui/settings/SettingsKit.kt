@@ -174,7 +174,7 @@ fun <T> GroupChoice(
     var open by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second.orEmpty()
     GroupRow(title, null, icon, onClick = { open = true }) {
-        Text(current.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, maxLines = 1)
+        Text(current.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(6.dp))
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(20.dp), tint = CtrlColors.Muted)
     }

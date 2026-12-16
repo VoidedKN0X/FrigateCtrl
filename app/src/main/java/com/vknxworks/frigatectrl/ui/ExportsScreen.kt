@@ -324,7 +324,7 @@ private fun ExportRow(
             )
             Text(
                 "${AlertNotifier.cameraLabel(e.camera)} · ${if (e.date > 0) fmt.format(Date((e.date * 1000).toLong())) else ""}",
-                style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1,
+                style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CtrlStatusDot(if (e.inProgress) CtrlColors.AccentText else CtrlColors.Inactive)

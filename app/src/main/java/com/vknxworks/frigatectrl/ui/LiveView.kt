@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -238,7 +239,7 @@ fun LiveView(
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(stringResource(R.string.snapshot_mode), color = Color.White, fontSize = 12.sp)
-                notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp, maxLines = 2) }
+                notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         } else if (audioForcedOff && !muted && !audioNoteDismissed && showNotes) {
             Column(

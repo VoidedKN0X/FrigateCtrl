@@ -804,7 +804,7 @@ private fun EventsList(
                         )
                         Text(
                             stringResource(R.string.event_time_duration, fmt.format(Date((r.start * 1000).toLong())), dur),
-                            style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1,
+                            style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CtrlStatusDot(if (r.reviewed) CtrlColors.Inactive else dotColor)
