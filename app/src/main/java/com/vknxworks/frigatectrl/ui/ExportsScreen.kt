@@ -204,8 +204,11 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
             }
             return@Column
         }
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.vknxworks.frigatectrl.ui.nav.ScrollToTopOnReselect(2, listState)
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottomPadding + 16.dp),
         ) {
             items(shown, key = { it.id }) { e ->

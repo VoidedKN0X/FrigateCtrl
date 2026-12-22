@@ -133,7 +133,13 @@ class FrigateApi(private val prefs: Prefs) {
     }
     @Volatile private var baseHttpUrl: HttpUrl? = baseUrl.toHttpUrlOrNull()
 
-    private data class ClientKey(val base: String, val pin: String, val httpOk: Boolean)
+    private data class ClientKey(val base: String, val pin: String, val httpOk: Boolean, val publicHttp: Boolean)
+
+    /**
+     * The saved server is plain http at a public address (only possible for a server from before that was
+     * refused): the app shows a warning. Set when such an address is actually connected to.
+     */
+    val publicHttpInUse = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     @Volatile private var clientCache: Pair<ClientKey, OkHttpClient>? = null
 
     /** The pinned certificate fingerprint in use ("" = normal certificate validation). */
@@ -146,15 +152,15 @@ class FrigateApi(private val prefs: Prefs) {
      */
     val http: OkHttpClient
         get() {
-            val key = ClientKey(baseUrl, activePin, prefs.httpConfirmed)
+            val key = ClientKey(baseUrl, activePin, prefs.httpConfirmed, prefs.mayUsePublicHttp(baseUrl))
             clientCache?.let { if (it.first == key) return it.second }
             val base = baseHttpUrl
-            val b = baseClient(base, key.pin)
+            val b = baseClient(base, key.pin, key.publicHttp)
             if (base != null) {
                 b.addInterceptor(
-                    serverInterceptor(base, key.httpOk, { token }, { saveToken(it) }) {
+                    serverInterceptor(base, key.httpOk, key.publicHttp, { token }, { saveToken(it) }) {
                         if (prefs.username.isBlank()) null
-                        else doLogin(loginClient(base, key.pin, key.httpOk), baseUrl, prefs.username, prefs.password)
+                        else doLogin(loginClient(base, key.pin, key.httpOk, key.publicHttp), baseUrl, prefs.username, prefs.password)
                     }
                 )
             } else {
@@ -209,6 +215,7 @@ class FrigateApi(private val prefs: Prefs) {
         token = prefs.token
         clientCache = null
         wsCache = null
+        publicHttpInUse.value = null
     }
 
     // ---------- auth ----------
@@ -216,14 +223,16 @@ class FrigateApi(private val prefs: Prefs) {
     /**
      * Logs in against a candidate server. Returns the token ("" when the server has auth disabled).
      * [pin] is the confirmed certificate fingerprint for a self-signed server ("" = normal checks);
-     * [httpOk] must be true (user confirmed) for a plain-http server.
+     * [httpOk] must be true (user confirmed) for a plain-http server, which must also be at a private
+     * address (or be the server saved before that rule, see [Prefs.httpPublicBase]).
      */
     suspend fun login(base: String, user: String, pass: String, pin: String, httpOk: Boolean): String =
         withContext(Dispatchers.IO) {
             val baseHttp = base.toHttpUrlOrNull() ?: throw Exception(App.str(R.string.error_invalid_address))
             var tok = ""
-            val client = baseClient(baseHttp, pin)
-                .addInterceptor(serverInterceptor(baseHttp, httpOk, { tok }, { tok = it }, null))
+            val publicHttp = prefs.mayUsePublicHttp(base)
+            val client = baseClient(baseHttp, pin, publicHttp)
+                .addInterceptor(serverInterceptor(baseHttp, httpOk, publicHttp, { tok }, { tok = it }, null))
                 .build()
             if (user.isNotBlank()) {
                 tok = doLogin(client, base, user, pass)
@@ -240,8 +249,8 @@ class FrigateApi(private val prefs: Prefs) {
         }
 
     /** A client for (re-)logging in: no cookie, same pinning, redirect and cleartext rules. */
-    private fun loginClient(base: HttpUrl, pin: String, httpOk: Boolean): OkHttpClient =
-        baseClient(base, pin).addInterceptor(serverInterceptor(base, httpOk, { "" }, {}, null)).build()
+    private fun loginClient(base: HttpUrl, pin: String, httpOk: Boolean, publicHttp: Boolean): OkHttpClient =
+        baseClient(base, pin, publicHttp).addInterceptor(serverInterceptor(base, httpOk, publicHttp, { "" }, {}, null)).build()
 
     private fun doLogin(client: OkHttpClient, base: String, user: String, pass: String): String {
         val json = JSONObject().put("user", user).put("password", pass).toString()
@@ -282,6 +291,7 @@ class FrigateApi(private val prefs: Prefs) {
     private fun serverInterceptor(
         base: HttpUrl,
         httpOk: Boolean,
+        publicHttp: Boolean,
         token: () -> String,
         onToken: (String) -> Unit,
         relogin: (() -> String?)?,
@@ -290,6 +300,12 @@ class FrigateApi(private val prefs: Prefs) {
             val same = sameOrigin(req.url, base)
             if (!req.url.isHttps && !(httpOk && same))
                 throw IOException(App.str(R.string.error_blocked_http_host, req.url.host))
+            // Plain http only to a private address. A written-out address is checked here, a name when it is
+            // looked up (the client's DNS, see baseClient).
+            if (!req.url.isHttps && PrivateNet.literalIsPrivate(req.url.host) == false) {
+                if (!publicHttp) throw PublicHttpRefusedException(req.url.host, App.str(R.string.error_http_public, req.url.host))
+                publicHttpInUse.value = req.url.host
+            }
             val t = token()
             val resp = chain.proceed(
                 if (same && t.isNotEmpty()) req.newBuilder().header("Cookie", "frigate_token=$t").build()
@@ -331,14 +347,27 @@ class FrigateApi(private val prefs: Prefs) {
         resp
     }
 
-    /** Timeouts and, when [pin] is set, certificate pinning for [base]. */
-    private fun baseClient(base: HttpUrl?, pin: String): OkHttpClient.Builder {
+    /**
+     * Timeouts, TLS 1.2 or newer and, when [pin] is set, certificate pinning for [base]. A plain-http [base]
+     * is only connected to at private addresses, unless [publicHttp] (the server from before that rule).
+     */
+    private fun baseClient(base: HttpUrl?, pin: String, publicHttp: Boolean): OkHttpClient.Builder {
         val b = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .connectionSpecs(TlsPolicy.SPECS)
             // Redirects are followed by [serverInterceptor], only within the server.
             .followRedirects(false)
             .followSslRedirects(false)
+        if (base != null && !base.isHttps) {
+            b.dns(
+                PrivateOnlyDns(
+                    allowPublic = publicHttp,
+                    onPublic = { publicHttpInUse.value = it },
+                    refused = { App.str(R.string.error_http_public, it) },
+                )
+            )
+        }
         if (base != null && base.isHttps && pin.isNotBlank()) {
             val tm = Tls.PinnedTrustManager(pin, Tls.systemTrustManager())
             val ctx = SSLContext.getInstance("TLS")
@@ -404,6 +433,10 @@ class FrigateApi(private val prefs: Prefs) {
     @Volatile var semanticSearch: Boolean = false
         private set
 
+    /** The server recognises faces, so the face library can be shown (filled in by [cameras]). */
+    @Volatile var faceRecognition: Boolean = false
+        private set
+
     suspend fun cameras(): List<CameraInfo> = parsed(getString("/api/config")) { parseCameras(it) }
 
     // ---------- Explore (tracked objects) ----------
@@ -419,6 +452,59 @@ class FrigateApi(private val prefs: Prefs) {
     suspend fun eventThumbnailUrl(eventId: String): String {
         val webp = (frigateVersion() ?: FrigateVersion(0, 17, 0)) >= FrigateVersion(0, 17, 0)
         return url("/api/events/${enc(eventId)}/thumbnail." + if (webp) "webp" else "jpg")
+    }
+
+    // ---------- faces and number plates (Frigate 0.16 and newer) ----------
+
+    /** The names Frigate has recognised objects as (faces, and what other integrations set); empty when none or unknown. */
+    suspend fun subLabels(): List<String> = stringList("/api/sub_labels")
+
+    /** The number plates Frigate has read; empty when none or when the server doesn't read plates. */
+    suspend fun recognizedPlates(): List<String> = stringList("/api/recognized_license_plates")
+
+    private suspend fun stringList(path: String): List<String> = try {
+        val arr = JSONArray(getString(path))
+        (0 until arr.length()).mapNotNull { i -> if (arr.isNull(i)) null else arr.optString(i).takeIf { it.isNotBlank() && it.length <= 64 } }.distinct().sortedBy { it.lowercase() }
+    } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException || e is AuthException) throw e
+        emptyList()
+    }
+
+    /** Frigate's face library: the people it knows and the faces it saw lately. */
+    suspend fun faces(): FaceLibrary = parsed(getString("/api/faces")) { text ->
+        val o = JSONObject(text)
+        val folders = HashMap<String, List<String>>()
+        for (name in o.keys()) {
+            val arr = o.optJSONArray(name) ?: continue
+            folders[name] = (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { f -> f.isNotBlank() } }
+        }
+        Faces.library(folders)
+    }
+
+    /** The address of a person's picture or of an attempt ([Faces.TRAIN]); null when the name or file can't be asked for. */
+    fun faceImageUrl(folder: String, file: String): String? = Faces.imagePath(folder, file)?.let { url(it) }
+
+    /** Adds a person without pictures yet. */
+    suspend fun createFace(name: String) = withContext(Dispatchers.IO) {
+        call(Request.Builder().url(url(Faces.createPath(name))).post(ByteArray(0).toRequestBody(null)).build()); Unit
+    }
+
+    suspend fun renameFace(old: String, new: String) = withContext(Dispatchers.IO) {
+        require(Faces.nameOk(new))
+        call(Request.Builder().url(url(Faces.renamePath(old))).put(JSONObject().put("new_name", new).toString().toRequestBody(JSON)).build()); Unit
+    }
+
+    /** Deletes pictures of [name] (all of them removes the person), or attempts when [name] is [Faces.TRAIN]. */
+    suspend fun deleteFaceImages(name: String, files: List<String>) = withContext(Dispatchers.IO) {
+        val ids = files.filter(Faces::fileOk)
+        if (ids.isEmpty()) return@withContext
+        call(Request.Builder().url(url(Faces.deletePath(name))).post(JSONObject().put("ids", JSONArray(ids)).toString().toRequestBody(JSON)).build()); Unit
+    }
+
+    /** Says the attempt [file] is [name]: Frigate adds the picture to that person and learns from it. */
+    suspend fun classifyFace(file: String, name: String) = withContext(Dispatchers.IO) {
+        require(Faces.fileOk(file))
+        call(Request.Builder().url(url(Faces.classifyPath(name))).post(JSONObject().put("training_file", file).toString().toRequestBody(JSON)).build()); Unit
     }
 
     // ---------- Frigate 0.18: profiles and motion search ----------
@@ -465,6 +551,7 @@ class FrigateApi(private val prefs: Prefs) {
         // Birdseye can be played like a camera only when it is restreamed through go2rtc.
         birdseyeLive = root.optJSONObject("birdseye")?.let { it.optBoolean("enabled", false) && it.optBoolean("restream", false) } ?: false
         semanticSearch = root.optJSONObject("semantic_search")?.optBoolean("enabled", false) ?: false
+        faceRecognition = root.optJSONObject("face_recognition")?.optBoolean("enabled", false) ?: false
         val cams = root.optJSONObject("cameras") ?: return emptyList()
         val list = mutableListOf<CameraInfo>()
         for (name in cams.keys()) {

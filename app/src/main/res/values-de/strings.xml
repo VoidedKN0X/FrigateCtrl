@@ -523,4 +523,44 @@
     <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
     <string name="island_reduce_transparency">Transparenz reduzieren</string>
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
+    <string name="copied_secret">Kopiert. Nach einer Minute wird es aus der Zwischenablage gelöscht.</string>
+    <string name="error_http_public">%1$s liegt nicht in deinem eigenen Netzwerk, deshalb verbindet sich FrigateCtrl nicht unverschlüsselt damit: Dein Passwort und deine Videos würden lesbar durchs Internet gehen. Verwende eine https://-Adresse oder erreiche den Server über dein Heimnetz oder VPN.</string>
+    <string name="http_public_title">Deine Verbindung kann von anderen mitgelesen werden</string>
+    <string name="http_public_body">FrigateCtrl erreicht %1$s unverschlüsselt über das Internet. Dein Passwort, dein Anmeldetoken und deine Kamerabilder können unterwegs mitgelesen werden. Dieser Server funktioniert weiter, weil du ihn früher eingerichtet hast, aber FrigateCtrl nimmt keine neuen Server dieser Art mehr an. Stelle den Server auf https um oder erreiche ihn über dein Heimnetz oder VPN.</string>
+    <string name="http_public_ok">Verstanden</string>
+    <string name="explore_everyone">Alle</string>
+    <string name="explore_all_plates">Alle Kennzeichen</string>
+    <string name="faces_title">Gesichter</string>
+    <string name="faces_entry_sub">Die Personen, die Frigate erkennt</string>
+    <string name="faces_people">Personen</string>
+    <string name="faces_recent">Zuletzt gesehen</string>
+    <string name="faces_recent_hint">Gesichter, die Frigate zu erkennen versucht hat. Tippe eines an, um zu sagen, wer es ist: Frigate lernt daraus.</string>
+    <string name="faces_empty">Noch keine Gesichter. Frigate füllt diese Liste, sobald die Gesichtserkennung jemanden gesehen hat; du kannst hier auch eine Person hinzufügen und ihr Bilder aus „Zuletzt gesehen“ geben.</string>
+    <string name="faces_person_empty">Noch keine Bilder. Gib dieser Person Bilder aus „Zuletzt gesehen“.</string>
+    <string name="faces_unknown">Nicht erkannt</string>
+    <string name="faces_guess_score">%1$s, %2$d %%</string>
+    <string name="faces_who">Wer ist das?</string>
+    <string name="faces_someone_new">Jemand Neues</string>
+    <string name="faces_delete_attempt">Dieses Bild löschen</string>
+    <string name="faces_delete_picture">Dieses Bild löschen</string>
+    <string name="faces_picture_hint">Frigate erkennt %1$s an diesem Bild. Lösche es, wenn es jemand anderen zeigt oder unscharf ist.</string>
+    <string name="faces_picture_of">Bild von %1$s</string>
+    <string name="faces_rename">Umbenennen</string>
+    <string name="faces_add_person">Person hinzufügen</string>
+    <string name="faces_delete_person">Diese Person löschen</string>
+    <string name="faces_delete_person_title">%1$s löschen?</string>
+    <string name="faces_name">Name</string>
+    <string name="faces_name_taken">Es gibt schon jemanden mit diesem Namen.</string>
+    <string name="faces_name_invalid">Ein Name darf keinen Schrägstrich, kein #, ? oder Prozentzeichen enthalten.</string>
+    <string name="faces_save">Speichern</string>
+    <string name="faces_load_failed">Die Gesichter konnten nicht geladen werden</string>
+    <string name="faces_change_failed">Frigate hat das nicht gemacht: %1$s</string>
+    <plurals name="faces_pictures">
+        <item quantity="one">%d Bild</item>
+        <item quantity="other">%d Bilder</item>
+    </plurals>
+    <plurals name="faces_delete_person_body">
+        <item quantity="one">Frigate vergisst diese Person und löscht ihr %d Bild.</item>
+        <item quantity="other">Frigate vergisst diese Person und löscht ihre %d Bilder.</item>
+    </plurals>
 </resources>

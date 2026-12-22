@@ -346,6 +346,9 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         return
     }
 
+    // A server from before plain http was limited to private addresses, reached at a public one: say so.
+    if (route != "setup" && route != "setup-edit") com.vknxworks.frigatectrl.ui.PublicHttpWarning()
+
     // A server export playing full screen, in place of the tabs (they come back as they were).
     ExportPlayer.current?.let { e ->
         BackHandler { ExportPlayer.current = null }
@@ -376,11 +379,13 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             }
             r == "cameras" -> HomeScreen(
                 tab = homeTab,
-                onTab = { homeTab = it },
+                // Tapping the tab that is already showing takes its page back to the top.
+                onTab = { if (it == homeTab) com.vknxworks.frigatectrl.ui.nav.TabReselect.fire(it) else homeTab = it },
                 onOpen = { route = "camera:$it" },
                 onYou = { route = "you" },
                 onWall = { birdseye, group -> route = if (birdseye) "birdseye" else "wall:" + group.orEmpty() },
                 onOpenAt = { camera, time -> route = "review:$camera:$time" },
+                onFaces = { route = "faces" },
             )
             r == "birdseye" || r.startsWith("wall:") -> {
                 BackHandler { route = "cameras" }
@@ -390,6 +395,10 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                     onOpen = { route = "camera:$it" },
                     onBack = { route = "cameras" },
                 )
+            }
+            r == "faces" -> {
+                BackHandler { route = "cameras" }
+                com.vknxworks.frigatectrl.ui.FacesScreen(onBack = { route = "cameras" })
             }
             r == "you" -> {
                 BackHandler { route = "cameras" }
@@ -429,7 +438,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
 private fun depth(route: String): Int = when {
     route == "setup" -> 0
     route == "cameras" -> 1
-    route == "you" || route.startsWith("camera:") || route.startsWith("review:") ||
+    route == "you" || route == "faces" || route.startsWith("camera:") || route.startsWith("review:") ||
         route == "birdseye" || route.startsWith("wall:") -> 2
     route == "notifications" -> 4
     else -> 3 // "settings" and "setup-edit", both opened from You
@@ -444,6 +453,7 @@ private fun HomeScreen(
     onYou: () -> Unit,
     onWall: (birdseye: Boolean, group: String?) -> Unit,
     onOpenAt: (camera: String, time: Double) -> Unit,
+    onFaces: () -> Unit,
 ) {
     // Back on the Exports or Health tab returns to Cameras first.
     if (tab != 0) BackHandler { onTab(0) }
@@ -472,7 +482,7 @@ private fun HomeScreen(
             ) { t ->
                 when (t) {
                     0 -> CamerasScreen(onOpen = onOpen, onYou = onYou, onWall = onWall, bottomPadding = contentBottom)
-                    1 -> com.vknxworks.frigatectrl.ui.ExploreScreen(onYou = onYou, onOpenAt = onOpenAt, bottomPadding = contentBottom)
+                    1 -> com.vknxworks.frigatectrl.ui.ExploreScreen(onYou = onYou, onOpenAt = onOpenAt, onFaces = onFaces, bottomPadding = contentBottom)
                     2 -> ExportsScreen(onYou = onYou, bottomPadding = contentBottom)
                     else -> HealthScreen(onYou = onYou, bottomPadding = contentBottom)
                 }

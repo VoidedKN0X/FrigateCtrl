@@ -302,6 +302,8 @@ private fun PushStatusRow(status: PushStatus, onRetry: () -> Unit) {
     when (status) {
         is PushStatus.Registered, is PushStatus.Unavailable -> {
             val endpoint = if (status is PushStatus.Registered) status.endpoint else (status as PushStatus.Unavailable).endpoint
+            // The address is a secret: never in screenshots, recordings or casts, whatever the setting says.
+            com.vknxworks.frigatectrl.SecureWindow()
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -331,12 +333,40 @@ private fun PushStatusRow(status: PushStatus, onRetry: () -> Unit) {
     }
 }
 
-/** The address is a secret (anyone who knows it can post to it): copied as sensitive, so it isn't previewed. */
+/**
+ * The address is a secret (anyone who knows it can post to it): copied as sensitive, so it isn't previewed or
+ * kept in a keyboard's clipboard history, and taken off the clipboard again after a minute unless something
+ * else was copied since.
+ */
+private object SecretClipboard {
+    private const val LABEL = "FrigateCtrl"
+    private const val CLEAR_AFTER_MS = 60_000L
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var clearTask: Runnable? = null
+
+    fun copy(ctx: Context, text: String) {
+        val cm = ctx.applicationContext.getSystemService(ClipboardManager::class.java) ?: return
+        val clip = ClipData.newPlainText(LABEL, text)
+        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        runCatching { cm.setPrimaryClip(clip) }
+        clearTask?.let(handler::removeCallbacks)
+        // While the app isn't on screen Android doesn't let it look at the clipboard; then it is cleared all the
+        // same (the address is the likeliest thing on it).
+        val task = Runnable {
+            clearTask = null
+            runCatching {
+                val desc = cm.primaryClipDescription
+                if (desc == null || desc.label == LABEL) cm.clearPrimaryClip()
+            }
+        }
+        clearTask = task
+        handler.postDelayed(task, CLEAR_AFTER_MS)
+    }
+}
+
 private fun copySecret(ctx: Context, text: String) {
-    val cm = ctx.getSystemService(ClipboardManager::class.java) ?: return
-    val clip = ClipData.newPlainText(ctx.getString(R.string.push_endpoint), text)
-    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-    cm.setPrimaryClip(clip)
+    SecretClipboard.copy(ctx, text)
+    android.widget.Toast.makeText(ctx, ctx.getString(R.string.copied_secret), android.widget.Toast.LENGTH_SHORT).show()
 }
 
 private fun intervalLabel(ctx: Context, minutes: Int): String =
@@ -345,7 +375,10 @@ private fun intervalLabel(ctx: Context, minutes: Int): String =
 private fun lastCheckText(ctx: Context, ms: Long, enabled: Boolean): String = when {
     !enabled -> ctx.getString(R.string.notif_footer_off)
     ms <= 0 -> ctx.getString(R.string.notif_last_never)
-    else -> ctx.getString(R.string.notif_last_check, DateUtils.getRelativeTimeSpanString(ms, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
+    else -> ctx.getString(R.string.notif_last_check, 
+        // Inside the sentence, so in lower case: "Zuletzt geprüft vor 13 Minuten", not "Vor 13 Minuten".
+        DateUtils.getRelativeTimeSpanString(ms, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString().replaceFirstChar { it.lowercase() },
+    )
 }
 
 private fun turnOn(ctx: Context) {

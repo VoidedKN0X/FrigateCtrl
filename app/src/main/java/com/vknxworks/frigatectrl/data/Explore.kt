@@ -18,6 +18,8 @@ data class TrackedObject(
     val hasSnapshot: Boolean,
     /** Description written by Frigate's generative AI, when that is set up. */
     val description: String?,
+    /** The number plate Frigate read on this object (license plate recognition, 0.16 and newer). */
+    val plate: String? = null,
 )
 
 /** What Explore is filtered on. Empty sets mean "all". */
@@ -28,6 +30,10 @@ data class ExploreFilter(
     val lastHours: Int = 24,
     /** Free text; only used when the server has semantic search on. */
     val query: String = "",
+    /** Only objects recognised as this person or thing (Frigate's sub label), or null for all. */
+    val subLabel: String? = null,
+    /** Only objects with this number plate, or null for all. */
+    val plate: String? = null,
 )
 
 /** Building Explore's requests and reading their answers. Pure, so it can be tested. */
@@ -41,6 +47,9 @@ object ExploreRequests {
         append("&labels=").append(if (f.labels.isEmpty()) "all" else f.labels.sorted().joinToString(",") { enc(it) })
         if (f.lastHours > 0) append("&after=").append((nowSec - f.lastHours * 3600L).toLong())
         if (before != null) append("&before=").append("%.3f".format(java.util.Locale.US, before))
+        // The server splits both on commas, so a value with one can't be asked for.
+        f.subLabel?.takeIf { it.isNotBlank() && ',' !in it }?.let { append("&sub_labels=").append(enc(it)) }
+        f.plate?.takeIf { it.isNotBlank() && ',' !in it }?.let { append("&recognized_license_plate=").append(enc(it)) }
         append("&limit=").append(PAGE)
     }
 
@@ -84,6 +93,8 @@ object ExploreRequests {
             hasClip = o.optBoolean("has_clip", false),
             hasSnapshot = o.optBoolean("has_snapshot", false),
             description = text(data, "description"),
+            // A plate comes as "ABC123" or, like a sub label, as ["ABC123", score].
+            plate = (data?.optJSONArray("recognized_license_plate")?.optString(0) ?: text(data, "recognized_license_plate"))?.takeIf { it.isNotBlank() }?.take(32),
         )
     }
 

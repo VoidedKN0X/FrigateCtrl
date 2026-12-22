@@ -4,6 +4,26 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.0 (2026-12-22)
+
+Checked on a test phone (Galaxy S9, Android 16) against a stand-in Frigate server on a computer, updating from 3.19.2 with a server saved. The face library and the plate filter follow Frigate's own API (0.16 and newer); they have not been tried against a real Frigate server with face recognition on.
+
+### Added
+- **Faces.** When your Frigate recognises faces, Explore gets a **Faces** page: the people Frigate knows with the pictures it learnt them from, and the faces it saw lately. Tap a recent face to say who it is (or add someone new) and Frigate learns from it; rename or delete a person, or delete a picture that shows someone else. Changing the library needs an administrator account on the server, as in Frigate itself.
+- **Explore by person and by number plate.** When Frigate has recognised people or read plates, Explore shows them as two more rows of filters, and a tracked object shows the plate that was read.
+- **Tap the tab you are on to go back to the top** of Cameras, Explore, Exports and Health.
+
+### Security
+- **Plain http only on your own network.** A new server on an `http://` address is accepted only at a private address (your home network or VPN, or this phone); for an address on the internet FrigateCtrl asks for https. A server you set up earlier keeps working and shows a clear warning once per start.
+- Connections use TLS 1.2 or newer.
+- **The notification address is a secret:** its screen is never shown in screenshots or recordings, and a copied address is taken off the clipboard again after a minute.
+- Keyboards are asked not to learn from what you type in the app's fields.
+- Releases are now also signed with APK Signature Scheme v3, and every build checks the app's permissions, its libraries for known vulnerabilities (Guava was raised to a fixed release) and that the app writes nothing to the system log. Updates install over earlier versions as before.
+
+### Fixed
+- "Last checked" under the notification settings reads as one sentence in German and French ("Zuletzt geprüft vor 13 Minuten").
+- The example address on the sign-in screen uses 192.168.0.x.
+
 ## v3.19.2 (2026-12-15)
 
 Checked on a phone (Android 17) against a test server: signing in, the four tabs, a camera's live view, Back, large text and landscape.

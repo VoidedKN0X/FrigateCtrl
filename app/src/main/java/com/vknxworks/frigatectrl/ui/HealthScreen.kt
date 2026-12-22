@@ -110,8 +110,10 @@ fun HealthScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
             }
             return@Column
         }
+        val pageScroll = rememberScrollState()
+        com.vknxworks.frigatectrl.ui.nav.ScrollToTopOnReselect(3, pageScroll)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().verticalScroll(pageScroll)
                 .padding(horizontal = 20.dp).padding(top = 4.dp, bottom = bottomPadding + 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

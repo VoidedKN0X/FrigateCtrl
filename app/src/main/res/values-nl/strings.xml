@@ -507,4 +507,44 @@
     <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
     <string name="island_reduce_transparency">Minder transparantie</string>
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
+    <string name="copied_secret">Gekopieerd. Na een minuut wordt het van het klembord gewist.</string>
+    <string name="error_http_public">%1$s zit niet op je eigen netwerk, dus FrigateCtrl maakt er geen onversleutelde verbinding mee: je wachtwoord en beelden zouden leesbaar over het internet gaan. Gebruik een https://-adres, of bereik de server via je thuisnetwerk of VPN.</string>
+    <string name="http_public_title">Je verbinding kan door anderen gelezen worden</string>
+    <string name="http_public_body">FrigateCtrl bereikt %1$s onversleuteld over het internet. Je wachtwoord, aanmeldtoken en camerabeelden kunnen onderweg gelezen worden. Deze server blijft werken omdat je hem eerder hebt ingesteld, maar FrigateCtrl aanvaardt geen nieuwe servers meer op deze manier. Zet de server om naar https, of bereik hem via je thuisnetwerk of VPN.</string>
+    <string name="http_public_ok">Ik begrijp het</string>
+    <string name="explore_everyone">Iedereen</string>
+    <string name="explore_all_plates">Alle nummerplaten</string>
+    <string name="faces_title">Gezichten</string>
+    <string name="faces_entry_sub">De mensen die Frigate herkent</string>
+    <string name="faces_people">Mensen</string>
+    <string name="faces_recent">Onlangs gezien</string>
+    <string name="faces_recent_hint">Gezichten die Frigate probeerde te herkennen. Tik er een aan om te zeggen wie het is: Frigate leert ervan.</string>
+    <string name="faces_empty">Nog geen gezichten. Frigate vult dit aan zodra gezichtsherkenning iemand heeft gezien; je kunt hier ook iemand toevoegen en foto\'s geven uit “Onlangs gezien”.</string>
+    <string name="faces_person_empty">Nog geen foto\'s. Geef deze persoon foto\'s uit “Onlangs gezien”.</string>
+    <string name="faces_unknown">Niet herkend</string>
+    <string name="faces_guess_score">%1$s, %2$d%%</string>
+    <string name="faces_who">Wie is dit?</string>
+    <string name="faces_someone_new">Iemand nieuw</string>
+    <string name="faces_delete_attempt">Deze foto verwijderen</string>
+    <string name="faces_delete_picture">Deze foto verwijderen</string>
+    <string name="faces_picture_hint">Frigate herkent %1$s aan deze foto. Verwijder ze als er iemand anders op staat of als ze onduidelijk is.</string>
+    <string name="faces_picture_of">Foto van %1$s</string>
+    <string name="faces_rename">Naam wijzigen</string>
+    <string name="faces_add_person">Iemand toevoegen</string>
+    <string name="faces_delete_person">Deze persoon verwijderen</string>
+    <string name="faces_delete_person_title">%1$s verwijderen?</string>
+    <string name="faces_name">Naam</string>
+    <string name="faces_name_taken">Er is al iemand met die naam.</string>
+    <string name="faces_name_invalid">Een naam mag geen schuine streep, #, ? of procentteken bevatten.</string>
+    <string name="faces_save">Opslaan</string>
+    <string name="faces_load_failed">De gezichten konden niet worden geladen</string>
+    <string name="faces_change_failed">Frigate heeft dat niet gedaan: %1$s</string>
+    <plurals name="faces_pictures">
+        <item quantity="one">%d foto</item>
+        <item quantity="other">%d foto\'s</item>
+    </plurals>
+    <plurals name="faces_delete_person_body">
+        <item quantity="one">Frigate vergeet deze persoon en verwijdert de %d foto.</item>
+        <item quantity="other">Frigate vergeet deze persoon en verwijdert de %d foto\'s.</item>
+    </plurals>
 </resources>

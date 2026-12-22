@@ -95,6 +95,7 @@ object Tls {
             raw.connect(InetSocketAddress(host, port), 10_000)
             raw.soTimeout = 10_000
             val s = ctx.socketFactory.createSocket(raw, host, port, true) as SSLSocket
+            s.enabledProtocols = TlsPolicy.protocols(s.supportedProtocols)
             try { s.startHandshake() } catch (e: Exception) { if (chain == null) throw e } finally { runCatching { s.close() } }
         } finally {
             runCatching { raw.close() }

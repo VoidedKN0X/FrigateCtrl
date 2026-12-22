@@ -104,6 +104,18 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
     var certChanged by remember { mutableStateOf(false) }
     var httpPrompt by remember { mutableStateOf<String?>(null) }
 
+    /**
+     * Asks whether to connect to [base] over plain http, unless it is a public address written as numbers:
+     * that would be refused anyway, so the reason is shown right away instead of the question.
+     */
+    fun offerHttp(base: String) {
+        if (publicLiteral(base) && !prefs.mayUsePublicHttp(base)) {
+            error = ctx.getString(R.string.error_http_public, base.toHttpUrlOrNull()?.host ?: base)
+        } else {
+            httpPrompt = base
+        }
+    }
+
     /** The password to use for [base]: what was typed, or the saved one for the same server (scheme, host, port) and user. */
     fun passwordFor(base: String): String {
         if (pass.isNotEmpty() || !hasSavedPass) return pass
@@ -124,6 +136,8 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
         prefs.allowInsecureTls = insecure && pin.isNotBlank()
         prefs.certPin = if (insecure) pin else ""
         prefs.httpConfirmed = base.startsWith("http://", ignoreCase = true)
+        // Only the unchanged server from before the private-addresses rule keeps its exception.
+        if (!prefs.mayUsePublicHttp(base)) prefs.httpPublicBase = ""
         App.api.reload()
     }
 
@@ -135,7 +149,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 certChanged = changed
                 certPrompt = base to fetchCertInfo(base)
             } catch (e: Exception) {
-                if (httpFallback != null && e is IOException && e !is SSLException) httpPrompt = httpFallback
+                if (httpFallback != null && e is IOException && e !is SSLException) offerHttp(httpFallback)
                 else error = ctx.getString(R.string.cert_read_failed, e.message ?: e.javaClass.simpleName)
             }
             busy = false
@@ -164,11 +178,12 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 val certError = Tls.isCertificateError(e)
                 when {
                     e is AuthException -> error = e.message
+                    e is com.vknxworks.frigatectrl.data.PublicHttpRefusedException -> error = e.message
                     // The pinned certificate no longer matches: show the new one and let the user decide.
                     insecure && pin.isNotBlank() && certError -> promptCert(base, changed = true)
                     certError || e is SSLPeerUnverifiedException -> error = ctx.getString(R.string.cert_not_trusted)
                     e is SSLException -> error = ctx.getString(R.string.tls_failed, e.message ?: e.javaClass.simpleName)
-                    httpFallback != null && e is IOException -> httpPrompt = httpFallback
+                    httpFallback != null && e is IOException -> offerHttp(httpFallback)
                     else -> error = e.message ?: e.javaClass.simpleName
                 }
             }
@@ -198,7 +213,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
             raw.startsWith("http://", ignoreCase = true) -> {
                 // Explicit http: always confirm, unless it's the server the user already confirmed.
                 val sameAsSaved = prefs.httpConfirmed && raw.equals(prefs.baseUrl, ignoreCase = true)
-                if (sameAsSaved) attempt(raw, "", true, null) else httpPrompt = raw
+                if (sameAsSaved) attempt(raw, "", true, null) else offerHttp(raw)
             }
             raw.startsWith("https://", ignoreCase = true) -> connectHttps(raw, null)
             // No scheme: https first; http only behind an explicit confirm if https can't connect.
@@ -253,7 +268,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         url, { url = it }, label = { Text(stringResource(R.string.setup_url)) }, singleLine = true,
-                        placeholder = { Text("https://192.168.1.20:8971") },
+                        placeholder = { Text("https://192.168.0.20:8971") },
                         leadingIcon = { Icon(Icons.Outlined.Dns, null) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                         shape = CtrlShape.Field,
@@ -321,4 +336,10 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
             if (onCancel != null) TextButton(onCancel, Modifier.fillMaxWidth().padding(top = 4.dp)) { Text(stringResource(R.string.cancel), color = CtrlColors.Muted) }
         }
     }
+}
+
+/** [base] is plain http to a written-out address that isn't private (no lookup needed to know). */
+private fun publicLiteral(base: String): Boolean {
+    val host = base.toHttpUrlOrNull()?.host ?: return false
+    return com.vknxworks.frigatectrl.data.PrivateNet.literalIsPrivate(host) == false
 }

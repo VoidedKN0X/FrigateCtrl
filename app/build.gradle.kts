@@ -13,8 +13,8 @@ android {
         targetSdk = 36
         // CI passes the run number so every build installs over the previous one.
         // Bump both to publish a new release (see CHANGELOG.md).
-        versionCode = 82
-        versionName = "3.19.2"
+        versionCode = 83
+        versionName = "3.20.0"
         // 64-bit ARM phones only (arm64-v8a), like every Ctrl app.
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -72,6 +72,11 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // Unit tests run on the computer, where Android's own classes (org.json) are empty stubs: let them
+        // return defaults instead of throwing, so code that merely passes through them can be tested.
+        unitTests.isReturnDefaultValues = true
+    }
     lint {
         checkReleaseBuilds = false
         abortOnError = false
@@ -88,6 +93,10 @@ kotlin {
 }
 
 dependencies {
+    constraints {
+        // Media3 asks for an older Guava with a known flaw (GHSA-xxph-c9ww-hj94): the first release without it.
+        implementation("com.google.guava:guava:33.7.2-android")
+    }
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

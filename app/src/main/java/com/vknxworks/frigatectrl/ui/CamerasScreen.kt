@@ -151,7 +151,10 @@ fun CamerasScreen(
         onRefresh = { refreshing = true; reload++ },
         modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
+        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        com.vknxworks.frigatectrl.ui.nav.ScrollToTopOnReselect(0, gridState)
         LazyVerticalGrid(
+            state = gridState,
             columns = if (settings.gridColumns == 0) GridCells.Adaptive(300.dp) else GridCells.Fixed(settings.gridColumns),
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,

@@ -549,9 +549,11 @@ fun CtrlAlertDialog(
  * border would be drawn in the wrong place.
  */
 @Composable
-fun CtrlBottomSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun CtrlBottomSheet(onDismissRequest: () -> Unit, fullHeight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
+        // [fullHeight]: open at the height of the content right away, for sheets whose buttons would start below the fold.
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = fullHeight),
         shape = CtrlShape.Sheet,
         containerColor = CtrlColors.Surface,
         contentColor = CtrlColors.Text,

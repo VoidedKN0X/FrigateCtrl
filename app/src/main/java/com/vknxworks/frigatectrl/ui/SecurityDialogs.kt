@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -110,6 +111,26 @@ fun HttpWarningDialog(host: String, intro: String? = null, onConfirm: () -> Unit
         },
         confirmButton = { TextButton(onConfirm) { Text(stringResource(R.string.http_warning_confirm), color = CtrlColors.Error) } },
         dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
+    )
+}
+
+/**
+ * Shown once per start while the saved server is reached over plain http at a public address. That only
+ * still works for a server set up before FrigateCtrl started refusing it; say clearly what it means.
+ */
+@Composable
+fun PublicHttpWarning() {
+    val host by App.api.publicHttpInUse.collectAsState()
+    var seen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val h = host ?: return
+    if (seen) return
+    com.vknxworks.frigatectrl.GuardedWindow()
+    CtrlAlertDialog(
+        onDismissRequest = { seen = true },
+        icon = { Icon(Icons.Outlined.NoEncryption, null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text(stringResource(R.string.http_public_title)) },
+        text = { Text(stringResource(R.string.http_public_body, h)) },
+        confirmButton = { TextButton({ seen = true }) { Text(stringResource(R.string.http_public_ok), color = CtrlColors.Text) } },
     )
 }
 

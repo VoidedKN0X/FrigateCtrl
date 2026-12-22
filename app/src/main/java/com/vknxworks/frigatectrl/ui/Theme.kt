@@ -67,7 +67,7 @@ fun FrigateTheme(content: @Composable () -> Unit) {
         LocalCtrlColors provides palette,
     ) {
         MaterialTheme(colorScheme = scheme, shapes = CtrlShapes, typography = CtrlTypography) {
-            CompositionLocalProvider(LocalTextStyle provides CtrlTypography.bodyLarge, content = content)
+            CompositionLocalProvider(LocalTextStyle provides CtrlTypography.bodyLarge, content = { PrivateKeyboard(content) })
         }
     }
 }

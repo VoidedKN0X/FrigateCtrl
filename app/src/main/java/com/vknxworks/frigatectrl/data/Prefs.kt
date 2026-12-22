@@ -116,6 +116,28 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     val isHttp: Boolean get() = baseUrl.startsWith("http://", ignoreCase = true)
 
+    /**
+     * The plain-http server that was saved before FrigateCtrl limited http to private addresses (its
+     * [baseUrl] at that time, else empty). Only this server may still be reached over http at a public
+     * address, with a warning; a server set up or changed since must be private or use https.
+     */
+    var httpPublicBase: String
+        get() = sp.getString("http_public_base", "") ?: ""
+        set(v) = sp.edit().putString("http_public_base", v).apply()
+
+    /** [base] is the server from before the private-addresses rule (see [httpPublicBase]). */
+    fun mayUsePublicHttp(base: String): Boolean =
+        httpPublicBase.isNotEmpty() && base.trimEnd('/').equals(httpPublicBase.trimEnd('/'), ignoreCase = true)
+
+    init {
+        // Once, when updating to the version with the private-addresses rule: the http server in use keeps working.
+        if (!sp.getBoolean(HTTP_RULE, false)) {
+            val e = sp.edit().putBoolean(HTTP_RULE, true)
+            if (isConfigured && isHttp) e.putString("http_public_base", baseUrl)
+            e.apply()
+        }
+    }
+
     /** Self-signed mode from an older version that has no pinned certificate yet. */
     val needsCertPin: Boolean get() = allowInsecureTls && certPin.isBlank() && baseUrl.startsWith("https://", ignoreCase = true)
 
@@ -125,7 +147,12 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
 
-    fun clear() = sp.edit().clear().apply()
+    fun clear() = sp.edit().clear().putBoolean(HTTP_RULE, true).apply()
+
+    private companion object {
+        /** Set once the saved server was looked at for [httpPublicBase]. */
+        const val HTTP_RULE = "http_rule_v1"
+    }
 
     // --- Keystore AES-GCM ---
     private val alias = "frigate_remote_key"

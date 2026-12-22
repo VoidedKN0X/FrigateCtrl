@@ -21,7 +21,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Camera grid** with live snapshots, camera-group filters and a badge for new alerts
 - **Live view** about one second behind, with sound, zoom and picture-in-picture
 - **Live wall** of all your cameras side by side, and **Birdseye** when Frigate restreams it
-- **Explore**: every tracked object with its thumbnail, filtered by camera, object and time, and searched by description when your server has semantic search on
+- **Explore**: every tracked object with its thumbnail, filtered by camera, object and time, and searched by description when your server has semantic search on; filtered by **person** or **number plate** too when Frigate recognises faces or reads plates
+- **Faces**: Frigate's face library (0.16 and newer, with face recognition on): the people it knows with their pictures, and the faces it saw lately, which you can give a name so Frigate learns them; rename or delete a person, delete a picture that doesn't belong
 - **Two-way talk** on cameras with a speaker
 - **PTZ controls**: joystick, zoom, focus and presets
 - **History** with a precise timeline you can pinch to zoom, showing recordings, motion and alerts, and scrub pictures from Frigate's preview clips that follow your finger
@@ -67,10 +68,10 @@ If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X
 
 ## Getting started
 
-1. Enter your Frigate address, e.g. `https://192.168.1.20:8971` or `https://frigate.example.com`.
+1. Enter your Frigate address, e.g. `https://192.168.0.20:8971` or `https://frigate.example.com`.
 2. Enter your Frigate username and password. Leave the username empty if your Frigate has no login (port 5000).
 3. If Frigate uses its built-in self-signed certificate, turn on **Allow self-signed certificate**.
-4. Tap **Connect**. With a self-signed certificate, check that the SHA-256 fingerprint shown matches your server's and tap **Trust**. With a plain `http://` address, the app warns you first; tap **Connect anyway** only on your own network.
+4. Tap **Connect**. With a self-signed certificate, check that the SHA-256 fingerprint shown matches your server's and tap **Trust**. With a plain `http://` address, the app warns you first; tap **Connect anyway** only on your own network. Plain http only works for a server on your own network or VPN (private addresses: the 192.168, 10, 172.16–31 and 100.64–127 ranges, and this phone itself): for an address on the internet FrigateCtrl asks for https instead. A server you set up before version 3.19.3 keeps working, with a warning each time the app starts.
 
 Settings, the server and login, log out and About are behind your profile picture at the top right of the Cameras and Health tabs: tap it to open the You page, then **Settings**.
 
