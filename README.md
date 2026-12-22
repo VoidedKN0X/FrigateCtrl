@@ -13,7 +13,10 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 ## Screenshots
 
 <p>
-<img src=".github/assets/screenshots/1-cameras.png" width="200" alt="Cameras"> <img src=".github/assets/screenshots/2-explore.png" width="200" alt="Explore tracked objects"> <img src=".github/assets/screenshots/3-camera.png" width="200" alt="A camera's live view">
+<img src=".github/assets/screenshots/1-cameras.png" width="200" alt="Cameras">
+<img src=".github/assets/screenshots/2-explore.png" width="200" alt="Explore">
+<img src=".github/assets/screenshots/3-exports.png" width="200" alt="Exports">
+<img src=".github/assets/screenshots/4-filters.png" width="200" alt="Filters">
 </p>
 
 ## Features
