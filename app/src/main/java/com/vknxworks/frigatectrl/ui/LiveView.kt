@@ -233,17 +233,17 @@ fun LiveView(
         }
         if (mode >= 1 && showNotes) {
             Column(
-                Modifier.align(Alignment.BottomStart).padding(8.dp).widthIn(max = 320.dp)
+                Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
                     .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
                     .clickable { attempt++ }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(stringResource(R.string.snapshot_mode), color = Color.White, fontSize = 12.sp)
-                notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis) }
             }
         } else if (audioForcedOff && !muted && !audioNoteDismissed && showNotes) {
             Column(
-                Modifier.align(Alignment.BottomStart).padding(8.dp).widthIn(max = 320.dp)
+                Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
                     .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
                     .clickable { audioNoteDismissed = true }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -253,6 +253,9 @@ fun LiveView(
         }
     }
 }
+
+/** Room at the right of a note for the sound, picture in picture and full screen buttons over the video. */
+private val NOTE_END = 176.dp
 
 /** How long the live picture may stand still (while it should be playing) before reconnecting. */
 private const val STALL_MS = 8_000L
@@ -297,5 +300,14 @@ private fun describe(ctx: Context, e: PlaybackException): String {
         }
         c = c.cause
     }
-    return e.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')
+    return ctx.getString(playerErrorText(e.errorCode))
+}
+
+/** What went wrong in words; the player's own names ("io unspecified") say nothing to people. */
+@OptIn(UnstableApi::class)
+internal fun playerErrorText(code: Int): Int = when (code) {
+    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT, PlaybackException.ERROR_CODE_TIMEOUT -> R.string.player_no_connection
+    in 2000..3999 -> R.string.player_no_video
+    in 4000..5999 -> R.string.player_not_playable
+    else -> R.string.player_stopped
 }

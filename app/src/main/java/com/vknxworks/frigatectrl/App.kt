@@ -45,6 +45,8 @@ object App {
         settings = Settings(ctx.applicationContext)
         lock = LockSettings(ctx.applicationContext)
         notify = NotifySettings(ctx.applicationContext)
+        // Logging out was cut off after the login was erased: only the lock is left to turn off.
+        if (vault.enabled && !prefs.isConfigured) { vault.disable(); lock.clearPin() }
         AlertNotifier.createChannels(ctx.applicationContext)
     }
 

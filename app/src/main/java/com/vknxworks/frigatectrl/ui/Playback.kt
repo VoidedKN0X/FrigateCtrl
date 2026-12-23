@@ -66,7 +66,7 @@ class Playback(private val context: Context, private val camera: String, private
             }
             override fun onPlayerError(e: PlaybackException) {
                 loading = false
-                error = context.getString(R.string.playback_error, e.errorCodeName)
+                error = context.getString(R.string.playback_error, context.getString(playerErrorText(e.errorCode)))
             }
         })
     }

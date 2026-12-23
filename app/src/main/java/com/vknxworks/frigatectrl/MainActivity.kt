@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.only
+import com.vknxworks.frigatectrl.ui.theme.islandSource
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import com.vknxworks.frigatectrl.ui.theme.PulseStatusBarHost
 import com.vknxworks.frigatectrl.ui.theme.pulseGlow
@@ -247,13 +248,6 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     var securityChecked by rememberSaveable { mutableStateOf(false) }
 
     fun logout() {
-        // The app lock protects the saved login; with no login left it's turned off too (it would
-        // otherwise have no key to encrypt the next login with while locked).
-        App.vault.disable()
-        App.lock.clearPin()
-        resetBiometricKey()
-        App.prefs.clear()
-        App.api.reload()
         // Alerts were about this server: notifications off, ntfy registration and shown alerts gone.
         val ctx = activity.applicationContext
         Push.unregister(ctx)
@@ -263,8 +257,15 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         ExportPlayer.current = null
         // Nothing from the old server stays behind: cached thumbnails and temporary clips.
         clearImageCache()
-        val appCtx = activity.applicationContext
-        Thread { Clips.cleanup(appCtx, all = true) }.start()
+        Clips.cleanup(ctx, all = true)
+        App.prefs.clear()
+        // The app lock protects the saved login; with no login left it's turned off too (it would otherwise have
+        // no key to encrypt the next login with while locked). Last, so a logout that is cut off never leaves
+        // anything without its lock; the next start then finishes this step (see App.init).
+        App.vault.disable()
+        App.lock.clearPin()
+        resetBiometricKey()
+        App.api.reload()
         route = "setup"
     }
 
@@ -474,7 +475,8 @@ private fun HomeScreen(
     val contentBottom = navBottom + CtrlBottomBarMargin + CtrlBottomBarHeight + 8.dp
 
     Box(Modifier.fillMaxSize().pulseBackground()) {
-        Box(Modifier.fillMaxSize()) {
+        // The floating tab bar blurs what is drawn in this box.
+        Box(Modifier.fillMaxSize().islandSource()) {
             AnimatedContent(
                 targetState = tab,
                 transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },

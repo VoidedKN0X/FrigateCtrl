@@ -4,6 +4,16 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.1 (2026-12-23)
+
+### Fixed
+- The tab bar blurs what scrolls under it again, so titles behind it no longer mix with the tabs.
+- Health no longer shows an empty System card when the server sends no processor or graphics numbers.
+- When a video can't start, FrigateCtrl says why in plain words instead of "io unspecified".
+
+### Security
+- "Forgot PIN?" now deletes your login first and turns the app lock off last, so closing the app halfway can't leave anything without its lock.
+
 ## v3.20.0 (2026-12-22)
 
 Checked on a test phone (Galaxy S9, Android 16) against a stand-in Frigate server on a computer, updating from 3.19.2 with a server saved. The face library and the plate filter follow Frigate's own API (0.16 and newer); they have not been tried against a real Frigate server with face recognition on.

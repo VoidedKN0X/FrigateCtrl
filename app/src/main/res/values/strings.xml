@@ -564,4 +564,8 @@
         <item quantity="one">Frigate forgets this person and deletes their %d picture.</item>
         <item quantity="other">Frigate forgets this person and deletes their %d pictures.</item>
     </plurals>
+    <string name="player_no_connection">no connection to the server</string>
+    <string name="player_no_video">the server sent no video that can be played</string>
+    <string name="player_not_playable">this phone can\'t play this video</string>
+    <string name="player_stopped">the video stopped</string>
 </resources>

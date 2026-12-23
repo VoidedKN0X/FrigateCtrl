@@ -122,7 +122,8 @@ fun HealthScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
 
             // ---- system ----
             val system = s.optJSONObject("cpu_usages")?.optJSONObject("frigate.full_system")
-            val gpus = s.optJSONObject("gpu_usages")
+            // Frigate sends an empty group when it has no numbers: no card then.
+            val gpus = s.optJSONObject("gpu_usages")?.takeIf { g -> g.keys().asSequence().any { g.optJSONObject(it) != null } }
             if (system != null || gpus != null) HealthCard(stringResource(R.string.health_system)) {
                 system?.let {
                     Meter("CPU", pct(it.opt("cpu")))

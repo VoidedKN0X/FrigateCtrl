@@ -547,4 +547,8 @@
         <item quantity="one">Frigate vergeet deze persoon en verwijdert de %d foto.</item>
         <item quantity="other">Frigate vergeet deze persoon en verwijdert de %d foto\'s.</item>
     </plurals>
+    <string name="player_no_connection">geen verbinding met de server</string>
+    <string name="player_no_video">de server stuurde geen video die afgespeeld kan worden</string>
+    <string name="player_not_playable">deze telefoon kan deze video niet afspelen</string>
+    <string name="player_stopped">de video is gestopt</string>
 </resources>

@@ -147,7 +147,8 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
 
-    fun clear() = sp.edit().clear().putBoolean(HTTP_RULE, true).apply()
+    /** On disk when this returns: the app lock only comes off after it. */
+    fun clear() { sp.edit().clear().putBoolean(HTTP_RULE, true).commit() }
 
     private companion object {
         /** Set once the saved server was looked at for [httpPublicBase]. */
