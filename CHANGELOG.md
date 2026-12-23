@@ -4,6 +4,14 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.2 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and a stand-in server with made-up cameras (it sends no real video): updating from 3.20.1 keeps the sign-in; leaving a camera's page and the History page and coming back. Not tried: a real Frigate server, a recording that is playing, alert notifications, and updating with the app lock on.
+
+### Fixed
+- **History rests in the background**: its page kept moving the playhead after you left the app. Measured over 20 seconds in the background, three times each: 3.20.1 used 1130, 1240 and 1230 ms of processor time, this version 80, 0 and 10 ms.
+- **A camera's page closes all its connections when you leave**: the one for the camera's switches and movement stayed open. When you come back it connects again and asks for the current state. With the live view floating (picture-in-picture) everything keeps running, as before.
+
 ## v3.20.1 (2026-12-23)
 
 ### Fixed

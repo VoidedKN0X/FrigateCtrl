@@ -237,6 +237,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     // ---- keep the playhead on the player's position ----
     LaunchedEffect(playback) {
         while (true) {
+            lifecycle.awaitStarted()
             if (!tl.interacting && !playback.loading && !playback.noRecording)
                 playback.currentTime()?.let { tl.center = it }
             delay(80)

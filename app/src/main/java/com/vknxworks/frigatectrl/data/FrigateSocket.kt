@@ -26,29 +26,45 @@ class FrigateSocket(private val api: FrigateApi) {
     /** The connection failed or the server closed it (on the main thread). */
     var onDisconnected: (() -> Unit)? = null
 
+    @Synchronized
     fun connect() {
         if (ws != null) return
         val req = Request.Builder().url(api.wsUrl("/ws")).build()
         ws = api.wsHttp.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
+                if (!mine(webSocket)) return
                 connected = true
                 synchronized(pending) { pending.forEach { webSocket.send(it) }; pending.clear() }
             }
             override fun onMessage(webSocket: WebSocket, text: String) {
+                if (!mine(webSocket)) return
                 val o = try { JSONObject(text) } catch (_: Exception) { return }
                 val topic = o.optString("topic")
                 val payload = o.opt("payload")?.toString().orEmpty()
                 main.post { onMessage?.invoke(topic, payload) }
             }
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                connected = false; ws = null
+                if (!drop(webSocket)) return
                 main.post { onDisconnected?.invoke() }
             }
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                connected = false; ws = null
+                if (!drop(webSocket)) return
                 main.post { onDisconnected?.invoke() }
             }
         })
+    }
+
+    /** [s] is still the connection in use, not one that was closed and replaced since. */
+    @Synchronized
+    private fun mine(s: WebSocket) = ws === s
+
+    /** Forgets [s] when it is the connection in use. */
+    @Synchronized
+    private fun drop(s: WebSocket): Boolean {
+        if (ws !== s) return false
+        connected = false
+        ws = null
+        return true
     }
 
     fun publish(topic: String, payload: String) {
@@ -66,6 +82,7 @@ class FrigateSocket(private val api: FrigateApi) {
     /** Ask Frigate for the current per-camera settings (answered as "camera_activity"). */
     fun requestState() = publish("onConnect", "")
 
+    @Synchronized
     fun close() {
         ws?.close(1000, null)
         ws = null

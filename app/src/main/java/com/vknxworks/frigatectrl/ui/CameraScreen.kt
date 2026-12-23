@@ -196,7 +196,8 @@ private fun LiveScreen(
     // ---- Frigate websocket: PTZ + camera toggles ----
     val socket = remember { FrigateSocket(api) }
     val toggles = remember(camera) { mutableStateMapOf<String, Boolean>() }
-    DisposableEffect(socket) {
+    // Open only while the page is on screen (picture-in-picture too); coming back connects and asks for the state again.
+    androidx.lifecycle.compose.LifecycleStartEffect(socket) {
         socket.onMessage = { topic, payload ->
             if (topic == "camera_activity") {
                 runCatching {
@@ -212,7 +213,7 @@ private fun LiveScreen(
         }
         socket.connect()
         socket.requestState()
-        onDispose { socket.onMessage = null; socket.close() }
+        onStopOrDispose { socket.onMessage = null; socket.close() }
     }
     val send: (String) -> Unit = { cmd -> socket.send(camera, cmd) }
 
