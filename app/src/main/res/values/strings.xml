@@ -588,4 +588,5 @@
     <string name="setup_password_lost">This phone can\'t open the saved password. Type it again.</string>
     <string name="setup_not_saved">Signed in, but the phone\'s secure storage couldn\'t save your password. Nothing was changed. Try again, or restart the phone first.</string>
     <string name="alerts_locked_failed">Couldn\'t change this now. Try again.</string>
+    <string name="not_signed_in">Not signed in to Frigate</string>
 </resources>

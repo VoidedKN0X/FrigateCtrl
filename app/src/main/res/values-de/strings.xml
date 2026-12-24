@@ -587,4 +587,5 @@
     <string name="setup_password_lost">Dieses Telefon kann das gespeicherte Passwort nicht öffnen. Gib es neu ein.</string>
     <string name="setup_not_saved">Angemeldet, aber der sichere Speicher des Telefons konnte dein Passwort nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="alerts_locked_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
+    <string name="not_signed_in">Nicht bei Frigate angemeldet</string>
 </resources>

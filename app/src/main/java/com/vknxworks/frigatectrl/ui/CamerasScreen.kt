@@ -92,6 +92,8 @@ fun CamerasScreen(
     var groups by remember { mutableStateOf<List<CameraGroup>>(emptyList()) }
     var alerts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Frigate answered, and what is missing is the sign-in.
+    var signedOut by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
@@ -115,7 +117,10 @@ fun CamerasScreen(
                 cameras = App.api.cameras()
                 groups = App.api.groups
                 birdseye = App.api.birdseyeLive
-            } catch (e: Exception) { error = e.message ?: ctx.getString(R.string.cameras_load_failed) }
+            } catch (e: Exception) {
+                signedOut = e is com.vknxworks.frigatectrl.data.AuthException
+                error = e.message ?: ctx.getString(R.string.cameras_load_failed)
+            }
             // Profiles are only asked for on a server that has them (Frigate 0.18 or newer); an older
             // server is never asked and never shows the chip.
             profiles = try {
@@ -234,7 +239,7 @@ fun CamerasScreen(
 
             when {
                 error != null && cameras == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "err") {
-                    EmptyState(stringResource(R.string.cant_reach_frigate), error!!, stringResource(R.string.retry)) { reload++ }
+                    EmptyState(stringResource(if (signedOut) R.string.not_signed_in else R.string.cant_reach_frigate), error!!, stringResource(R.string.retry)) { reload++ }
                 }
                 visible == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "loading") {
                     Box(Modifier.fillMaxWidth().height(320.dp), Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
