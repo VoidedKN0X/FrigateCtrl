@@ -4,6 +4,21 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.3 (2026-12-24)
+
+Not checked on a phone yet.
+
+### Fixed
+- **The saved password and session are never lost because the phone's secure storage failed for a moment.** FrigateCtrl wrote back what it couldn't read as empty, when unlocking, changing "Alerts while locked" or turning the lock off. Now the saved text stays exactly as it is until you sign in again.
+- **When the phone can't open the saved password, FrigateCtrl says so** and asks for it again, instead of trying to sign in to Frigate with an empty one. The server's address, your username and all settings stay.
+- Turning the app lock off first saves the login without the lock, and only then forgets the lock's key.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. FrigateCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your server and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+
+### Security
+- New keys for the PIN and the login are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v3.20.2 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and a stand-in server with made-up cameras (it sends no real video): updating from 3.20.1 keeps the sign-in; leaving a camera's page and the History page and coming back. Not tried: a real Frigate server, a recording that is playing, alert notifications, and updating with the app lock on.

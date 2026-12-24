@@ -1,17 +1,9 @@
 package com.vknxworks.frigatectrl.data
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
 import com.vknxworks.frigatectrl.data.lock.LockVault
-import java.security.KeyStore
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 
-/** Saved server settings. Password and token are encrypted with an Android Keystore key. */
+/** Saved server settings. Password and token are encrypted with an Android Keystore key, see [KeystoreCrypto]. */
 class Prefs(context: Context, private val vault: LockVault) {
     private val sp = context.getSharedPreferences("frigate_remote", Context.MODE_PRIVATE)
 
@@ -23,23 +15,48 @@ class Prefs(context: Context, private val vault: LockVault) {
         get() = sp.getString("username", "") ?: ""
         set(v) = sp.edit().putString("username", v).apply()
 
+    private val texts = SavedTexts(KeystoreCrypto, object : Sealer {
+        override val isOpen get() = vault.isOpen
+        override fun isSealed(plain: String) = LockVault.isSealed(plain)
+        override fun seal(plain: String) = vault.seal(plain)
+        override fun open(sealed: String) = vault.open(sealed)
+    })
+
     // With the app lock on, the password and token are also encrypted with the lock's key, so they
     // can't be read while the app is locked.
-    var password: String
-        get() = open(decrypt(sp.getString("password", null)))
-        set(v) { seal(v)?.let { sp.edit().putString("password", encrypt(it)).apply() } }
+    val password: String get() = (texts.read(saved(PASSWORD)) as? Secret.Text)?.value.orEmpty()
+    val token: String get() = (texts.read(saved(TOKEN)) as? Secret.Text)?.value.orEmpty()
 
-    var token: String
-        get() = open(decrypt(sp.getString("token", null)))
-        set(v) { seal(v)?.let { sp.edit().putString("token", encrypt(it)).apply() } }
+    /** The saved password as it is, waiting a moment when the secure storage doesn't answer; off the main thread. */
+    fun readPassword(): Secret = texts.read(saved(PASSWORD), wait = true)
+    fun readToken(): Secret = texts.read(saved(TOKEN), wait = true)
 
-    private fun open(stored: String): String =
-        if (LockVault.isSealed(stored)) vault.open(stored).orEmpty() else stored
+    /** There is a saved password, but it can't be opened (now). */
+    val passwordUnreadable: Boolean get() = texts.read(saved(PASSWORD)) is Secret.Unreadable
 
-    /** Null while locked: nothing is saved then (the old value stays). */
-    private fun seal(v: String): String? = when {
-        v.isEmpty() || !sealing -> v
-        else -> vault.seal(v)
+    private fun saved(key: String): String? = sp.getString(key, null)
+
+    /** A new sign-in. Throws when it can't be saved; the one from before then stays. */
+    @Synchronized
+    fun saveLogin(password: String, token: String) {
+        val p = texts.write(password, sealing)
+        val t = texts.write(token, sealing)
+        check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).commit()) { "not saved" }
+    }
+
+    /** A newer token for the same sign-in. While locked nothing is saved (the old one stays). */
+    @Synchronized
+    fun saveToken(token: String) {
+        val t = runCatching { texts.write(token, sealing) }.getOrNull() ?: return
+        sp.edit().putString(TOKEN, t).apply()
+    }
+
+    /** Both texts again, sealed or not as [seal] says; all or nothing, and what can't be opened stays as it is. */
+    @Synchronized
+    private fun sealAgain(seal: Boolean, more: android.content.SharedPreferences.Editor.() -> Unit = {}) {
+        val p = texts.again(saved(PASSWORD), seal)
+        val t = texts.again(saved(TOKEN), seal)
+        check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).apply(more).commit()) { "not saved" }
     }
 
     /** The login is also encrypted with the app lock's key (the lock is on and alerts while locked are off). */
@@ -50,50 +67,40 @@ class Prefs(context: Context, private val vault: LockVault) {
      * background check can still sign in while FrigateCtrl is locked. Off (the default) is the most secure: the
      * login is also encrypted with your PIN and alerts wait until you unlock. Only changed while unlocked.
      */
-    var alertsWhileLocked: Boolean
-        get() = sp.getBoolean("alerts_while_locked", false)
-        set(v) {
-            if (v == alertsWhileLocked) return
-            val p = password
-            val t = token
-            sp.edit().putBoolean("alerts_while_locked", v).commit()
-            password = p
-            token = t
-        }
+    val alertsWhileLocked: Boolean
+        get() = sp.getBoolean(ALERTS, false)
+
+    /** False when the login couldn't be written the other way just now; nothing changed then. */
+    fun changeAlertsWhileLocked(on: Boolean): Boolean =
+        on == alertsWhileLocked || runCatching { sealAgain(seal = vault.enabled && !on) { putBoolean(ALERTS, on) } }.isSuccess
 
     /** The background check can't read the login right now (sealed with the app lock, and locked). */
     val loginSealedAway: Boolean get() = sealing && !vault.isOpen
 
-    /** The app lock was just turned on (unlocked): encrypt the saved login with its key too. */
-    fun sealCredentials() {
-        val p = password
-        val t = token
-        password = p
-        token = t
+    /**
+     * On every unlock, and when the app lock was just turned on: a login still saved without the lock's key (the app
+     * stopped between setting up the lock and encrypting the login) is encrypted with it now, and one made with a key
+     * from an earlier version gets a new one. What can't be opened stays as it is.
+     */
+    fun sealIfNeeded() = sealAgain(sealing)
+
+    /**
+     * Without the app lock, or with "alerts while locked": a login made with a key from an earlier version is saved again
+     * with a new one while the old key still works. Off the main thread.
+     */
+    fun renewKeys() {
+        if (!sealing) runCatching { sealAgain(seal = false) }
     }
 
     /**
-     * On every unlock: if the app lock is on but the login is still saved without its key (the app stopped
-     * between setting up the lock and encrypting the login), encrypt it now. Values already sealed stay as they are.
+     * Turning the app lock off (unlocked): the login is saved without the lock's key first, then [disable] forgets
+     * that key. Throws, with the lock still on, when the login can't be saved now.
      */
-    fun sealIfNeeded() {
-        if (!sealing) return
-        for (key in listOf("password", "token")) {
-            val stored = decrypt(sp.getString(key, null))
-            if (stored.isEmpty() || LockVault.isSealed(stored)) continue
-            seal(stored)?.let { sp.edit().putString(key, encrypt(it)).apply() }
-        }
-    }
-
-    /** Turning the app lock off (unlocked): [disable] forgets the lock's key, then the login is saved without it. */
     fun unsealCredentials(disable: () -> Unit) {
-        val p = password
-        val t = token
+        sealAgain(seal = false)
         disable()
         // The choice only applies while the lock is on: turning the lock on again starts from the most secure.
-        sp.edit().remove("alerts_while_locked").commit()
-        password = p
-        token = t
+        sp.edit().remove(ALERTS).commit()
     }
 
     var allowInsecureTls: Boolean
@@ -148,59 +155,14 @@ class Prefs(context: Context, private val vault: LockVault) {
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
 
     /** On disk when this returns: the app lock only comes off after it. */
+    @Synchronized
     fun clear() { sp.edit().clear().putBoolean(HTTP_RULE, true).commit() }
 
     private companion object {
         /** Set once the saved server was looked at for [httpPublicBase]. */
         const val HTTP_RULE = "http_rule_v1"
-    }
-
-    // --- Keystore AES-GCM ---
-    private val alias = "frigate_remote_key"
-
-    @Volatile private var cachedKey: SecretKey? = null
-
-    @Synchronized
-    private fun key(): SecretKey {
-        cachedKey?.let { return it }
-        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val key = (ks.getKey(alias, null) as? SecretKey)
-            // New keys go into the phone's secure element (StrongBox) when it has one, else the normal Keystore.
-            // An existing key keeps working as it is, so nobody has to sign in again.
-            ?: runCatching { generateKey(strongBox = true) }.getOrElse { generateKey(strongBox = false) }
-        cachedKey = key
-        return key
-    }
-
-    private fun generateKey(strongBox: Boolean): SecretKey {
-        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        gen.init(
-            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setIsStrongBoxBacked(strongBox)
-                .build()
-        )
-        return gen.generateKey()
-    }
-
-    private fun encrypt(plain: String): String? {
-        if (plain.isEmpty()) return null
-        return try {
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.ENCRYPT_MODE, key())
-            val out = c.iv + c.doFinal(plain.toByteArray())
-            Base64.encodeToString(out, Base64.NO_WRAP)
-        } catch (_: Exception) { null }
-    }
-
-    private fun decrypt(stored: String?): String {
-        if (stored.isNullOrEmpty()) return ""
-        return try {
-            val raw = Base64.decode(stored, Base64.NO_WRAP)
-            val c = Cipher.getInstance("AES/GCM/NoPadding")
-            c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, 12))
-            String(c.doFinal(raw, 12, raw.size - 12))
-        } catch (_: Exception) { "" }
+        const val PASSWORD = "password"
+        const val TOKEN = "token"
+        const val ALERTS = "alerts_while_locked"
     }
 }

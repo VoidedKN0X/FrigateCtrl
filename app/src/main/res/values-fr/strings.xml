@@ -567,4 +567,24 @@
     <string name="player_no_video">le serveur n\'a envoyé aucune vidéo lisible</string>
     <string name="player_not_playable">ce téléphone ne peut pas lire cette vidéo</string>
     <string name="player_stopped">la vidéo s\'est arrêtée</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_reset_keep">Réinitialiser, garder les réglages</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_key_lost">Votre code PIN n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien ne change sur votre serveur Frigate.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut rétablir la clé. Sans elle, le seul moyen d\'entrer est « Code PIN oublié ? », qui vous déconnecte et efface ce que FrigateCtrl garde sur ce téléphone.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrouillage et garder votre serveur et vos réglages.</string>
+    <string name="lock_reset_keep_body">L\'adresse de votre serveur, votre nom d\'utilisateur et tous les réglages restent sur ce téléphone. Le mot de passe enregistré ne peut plus être ouvert, sauf si « Alertes en mode verrouillé » est activé ; vous le saisirez donc à nouveau. Vous choisissez d\'abord un nouveau code PIN ; d\'ici là, rien ne change. Le verrouillage d\'écran de votre téléphone est demandé maintenant, pour que vous seul puissiez le faire.</string>
+    <string name="error_login_lost">Ce téléphone ne peut plus ouvrir le mot de passe enregistré. Rien d\'autre n\'est perdu. Saisissez-le à nouveau sous Vous, « Serveur et connexion ».</string>
+    <string name="error_login_busy">Le stockage sécurisé du téléphone n\'a pas répondu, le mot de passe enregistré n\'a donc pas pu être lu. Réessayez dans un instant.</string>
+    <string name="setup_password_lost">Ce téléphone ne peut pas ouvrir le mot de passe enregistré. Saisissez-le à nouveau.</string>
+    <string name="setup_not_saved">Connecté, mais le stockage sécurisé du téléphone n\'a pas pu enregistrer votre mot de passe. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="alerts_locked_failed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
 </resources>

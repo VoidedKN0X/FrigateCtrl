@@ -120,7 +120,7 @@ class FrigateApi(private val prefs: Prefs) {
         }
         Thread({
             try {
-                val saved = runCatching { prefs.token }.getOrDefault("")
+                val saved = runCatching { (prefs.readToken() as? Secret.Text)?.value.orEmpty() }.getOrDefault("")
                 // A token set meanwhile (unlocking, signing in, locking) is newer than what was read: it stays.
                 synchronized(tokenLock) {
                     if (tokenWrites == stamp) tokenValue = saved
@@ -159,8 +159,10 @@ class FrigateApi(private val prefs: Prefs) {
             if (base != null) {
                 b.addInterceptor(
                     serverInterceptor(base, key.httpOk, key.publicHttp, { token }, { saveToken(it) }) {
-                        if (prefs.username.isBlank()) null
-                        else doLogin(loginClient(base, key.pin, key.httpOk, key.publicHttp), baseUrl, prefs.username, prefs.password)
+                        // Never with an empty password because the saved one can't be opened: Frigate counts that as a wrong try.
+                        val password = if (prefs.username.isBlank()) null else prefs.readPassword() as? Secret.Text
+                        if (password == null) null
+                        else doLogin(loginClient(base, key.pin, key.httpOk, key.publicHttp), baseUrl, prefs.username, password.value)
                     }
                 )
             } else {
@@ -252,6 +254,18 @@ class FrigateApi(private val prefs: Prefs) {
     private fun loginClient(base: HttpUrl, pin: String, httpOk: Boolean, publicHttp: Boolean): OkHttpClient =
         baseClient(base, pin, publicHttp).addInterceptor(serverInterceptor(base, httpOk, publicHttp, { "" }, {}, null)).build()
 
+    /** Why the server wants a sign-in: usually it just expired, but the phone may not be able to open the saved one. */
+    private fun sessionExpired(): String {
+        val saved = if (prefs.username.isBlank()) null else prefs.readPassword()
+        return App.str(
+            when {
+                saved !is Secret.Unreadable -> R.string.error_session_expired
+                saved.busy -> R.string.error_login_busy
+                else -> R.string.error_login_lost
+            }
+        )
+    }
+
     private fun doLogin(client: OkHttpClient, base: String, user: String, pass: String): String {
         val json = JSONObject().put("user", user).put("password", pass).toString()
         val req = Request.Builder()
@@ -274,7 +288,7 @@ class FrigateApi(private val prefs: Prefs) {
     private fun saveToken(t: String) {
         if (t != token) {
             token = t
-            prefs.token = t
+            prefs.saveToken(t)
         }
     }
 
@@ -383,7 +397,7 @@ class FrigateApi(private val prefs: Prefs) {
     private suspend fun getString(path: String): String = withContext(Dispatchers.IO) {
         try {
             http.newCall(Request.Builder().url(url(path)).build()).execute().use { r ->
-                if (r.code == 401) throw AuthException(App.str(R.string.error_session_expired))
+                if (r.code == 401) throw AuthException(sessionExpired())
                 if (!r.isSuccessful) throw Exception(App.str(R.string.error_http_path, r.code, path))
                 r.body?.string().orEmpty()
             }
@@ -780,7 +794,7 @@ class FrigateApi(private val prefs: Prefs) {
         val first = try {
             http.newCall(order[0]).execute().use { r ->
                 when {
-                    r.code == 401 -> throw AuthException(App.str(R.string.error_session_expired))
+                    r.code == 401 -> throw AuthException(sessionExpired())
                     r.isSuccessful -> null
                     r.code == 404 || r.code == 405 -> serverMessage(r)
                     else -> throw Exception(serverMessage(r))
@@ -801,7 +815,7 @@ class FrigateApi(private val prefs: Prefs) {
     /** Runs [req]; on failure throws with Frigate's own message ("No recordings found for time range"). */
     private fun call(req: Request): String = try {
         http.newCall(req).execute().use { r ->
-            if (r.code == 401) throw AuthException(App.str(R.string.error_session_expired))
+            if (r.code == 401) throw AuthException(sessionExpired())
             if (!r.isSuccessful) throw Exception(serverMessage(r))
             r.body?.string().orEmpty()
         }

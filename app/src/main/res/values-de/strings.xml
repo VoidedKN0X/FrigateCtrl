@@ -567,4 +567,24 @@
     <string name="player_no_video">der Server hat kein abspielbares Video gesendet</string>
     <string name="player_not_playable">dieses Handy kann dieses Video nicht abspielen</string>
     <string name="player_stopped">das Video wurde angehalten</string>
+    <string name="lock_no_answer">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Telefon neu.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Einstellungen behalten</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Telefon wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Telefon kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Telefon-Update passieren. An deinem Frigate-Server ändert sich nichts.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit \"PIN vergessen?\" hinein; das meldet dich ab und löscht, was FrigateCtrl auf diesem Telefon speichert.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und Server und Einstellungen behalten.</string>
+    <string name="lock_reset_keep_body">Die Adresse deines Servers, dein Benutzername und alle Einstellungen bleiben auf diesem Telefon. Das gespeicherte Passwort lässt sich nicht mehr öffnen, außer wenn \"Alarme im gesperrten Zustand\" eingeschaltet ist; du gibst es also neu ein. Zuerst wählst du eine neue PIN; bis dahin ändert sich nichts. Jetzt wird die Bildschirmsperre deines Telefons abgefragt, damit nur du das tun kannst.</string>
+    <string name="error_login_lost">Dieses Telefon kann das gespeicherte Passwort nicht mehr öffnen. Sonst ging nichts verloren. Gib es unter Du, \"Server und Anmeldung\", neu ein.</string>
+    <string name="error_login_busy">Der sichere Speicher des Telefons hat nicht geantwortet, daher konnte das gespeicherte Passwort nicht gelesen werden. Versuche es gleich noch einmal.</string>
+    <string name="setup_password_lost">Dieses Telefon kann das gespeicherte Passwort nicht öffnen. Gib es neu ein.</string>
+    <string name="setup_not_saved">Angemeldet, aber der sichere Speicher des Telefons konnte dein Passwort nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
+    <string name="alerts_locked_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
 </resources>

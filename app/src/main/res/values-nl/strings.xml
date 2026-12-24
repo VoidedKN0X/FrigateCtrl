@@ -551,4 +551,24 @@
     <string name="player_no_video">de server stuurde geen video die afgespeeld kan worden</string>
     <string name="player_not_playable">deze telefoon kan deze video niet afspelen</string>
     <string name="player_stopped">de video is gestopt</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_reset_keep">Vergrendeling opnieuw instellen, instellingen houden</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een telefoonupdate. Aan je Frigate-server verandert niets.</string>
+    <string name="lock_key_lost_forgot">Een latere telefoonupdate kan de sleutel terugbrengen. Zonder die sleutel kom je alleen binnen met \"Pincode vergeten?\", dat uitlogt en wist wat FrigateCtrl op deze telefoon bewaart.</string>
+    <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je server en instellingen houden.</string>
+    <string name="lock_reset_keep_body">Het adres van je server, je gebruikersnaam en alle instellingen blijven op deze telefoon. Het bewaarde wachtwoord kan niet meer worden geopend, behalve als \"Waarschuwingen terwijl vergrendeld\" aan staat, dus je typt het opnieuw. Je kiest eerst een nieuwe pincode; tot dat gedaan is verandert er niets. De schermvergrendeling van je telefoon wordt nu gevraagd, zodat alleen jij dit kunt doen.</string>
+    <string name="error_login_lost">Deze telefoon kan het bewaarde wachtwoord niet meer openen. Verder is er niets kwijt. Typ het opnieuw bij Jij, \"Server en login\".</string>
+    <string name="error_login_busy">De beveiligde opslag van de telefoon gaf geen antwoord, dus het bewaarde wachtwoord kon niet worden gelezen. Probeer het zo opnieuw.</string>
+    <string name="setup_password_lost">Deze telefoon kan het bewaarde wachtwoord niet openen. Typ het opnieuw.</string>
+    <string name="setup_not_saved">Ingelogd, maar de beveiligde opslag van de telefoon kon je wachtwoord niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw.</string>
+    <string name="alerts_locked_failed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
 </resources>

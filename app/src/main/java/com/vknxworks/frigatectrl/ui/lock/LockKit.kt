@@ -144,6 +144,19 @@ fun ForgotPinDialog(body: String, confirm: String, onDismiss: () -> Unit, onConf
     )
 }
 
+/** "Reset the lock, keep settings", for a lock whose secure key is lost. */
+@Composable
+fun ResetLockDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    com.vknxworks.frigatectrl.GuardedWindow()
+    CtrlAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lock_reset_keep)) },
+        text = { Text(stringResource(R.string.lock_reset_keep_body), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.lock_reset_keep_confirm), color = CtrlColors.Text) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.lock_cancel), color = CtrlColors.Text) } },
+    )
+}
+
 /**
  * Choosing a PIN (twice), changing it (current, then new twice) or confirming it to turn the lock off.
  * [onDone] runs in a coroutine; a failure shows "Couldn't save the PIN".
@@ -170,7 +183,8 @@ fun PinSetupScreen(
     var first by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var lockout by remember { mutableLongStateOf(vault.lockoutRemaining()) }
+    // Only checking the current PIN waits; choosing a new one after the fingerprint opened the lock does not.
+    var lockout by remember { mutableLongStateOf(if (verifyCurrent) vault.lockoutRemaining() else 0L) }
 
     LaunchedEffect(lockout > 0) {
         while (lockout > 0) {
@@ -211,7 +225,7 @@ fun PinSetupScreen(
                         if (verifyOnly) finish(entered) else step = 1
                     } else {
                         lockout = vault.lockoutRemaining()
-                        wrong(context.getString(R.string.lock_wrong_pin))
+                        wrong(context.getString(if (result == LockVault.PinResult.NotTried) R.string.lock_no_answer else R.string.lock_wrong_pin))
                     }
                 }
             }

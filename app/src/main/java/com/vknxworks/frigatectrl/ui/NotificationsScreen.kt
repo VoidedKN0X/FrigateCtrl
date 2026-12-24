@@ -287,7 +287,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
                         stringResource(R.string.alerts_locked), stringResource(R.string.alerts_locked_subtitle),
                         App.prefs.alertsWhileLocked, Icons.Outlined.Lock,
                     ) { on ->
-                        App.prefs.alertsWhileLocked = on
+                        if (!App.prefs.changeAlertsWhileLocked(on)) Toast.makeText(ctx, R.string.alerts_locked_failed, Toast.LENGTH_LONG).show()
                         tick++
                     }
                 }

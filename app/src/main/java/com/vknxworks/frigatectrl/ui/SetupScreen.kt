@@ -92,6 +92,8 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
     // it empty keeps it, but only for the same server and username.
     var pass by remember { mutableStateOf("") }
     val hasSavedPass = editing && prefs.password.isNotEmpty()
+    // There is a saved password, but this phone can't open it (now): it has to be typed.
+    val lostPass = remember { editing && !hasSavedPass && prefs.username.isNotBlank() && prefs.passwordUnreadable }
     var insecure by remember { mutableStateOf(prefs.allowInsecureTls) }
     var showPass by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -129,10 +131,10 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
     }
 
     fun save(base: String, tok: String, pin: String, password: String) {
+        // First, because this can fail: then everything stays as it was.
+        prefs.saveLogin(password, tok)
         prefs.baseUrl = base
         prefs.username = user.trim()
-        prefs.password = password
-        prefs.token = tok
         prefs.allowInsecureTls = insecure && pin.isNotBlank()
         prefs.certPin = if (insecure) pin else ""
         prefs.httpConfirmed = base.startsWith("http://", ignoreCase = true)
@@ -169,9 +171,9 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
             try {
                 val password = passwordFor(base)
                 val tok = App.api.login(base, user.trim(), password, pin, httpOk)
-                save(base, tok, pin, password)
+                val saved = runCatching { save(base, tok, pin, password) }.isSuccess
                 busy = false
-                onDone()
+                if (saved) onDone() else error = ctx.getString(R.string.setup_not_saved)
                 return@launch
             } catch (e: Exception) {
                 busy = false
@@ -207,6 +209,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
 
     fun connect() {
         if (busy || url.isBlank()) return
+        if (lostPass && pass.isEmpty() && user.isNotBlank()) { error = ctx.getString(R.string.setup_password_lost); return }
         error = null
         val raw = url.trim().trimEnd('/')
         when {
@@ -287,7 +290,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                     OutlinedTextField(
                         pass, { pass = it }, label = { Text(stringResource(R.string.setup_password)) }, singleLine = true,
                         leadingIcon = { Icon(Icons.Outlined.Lock, null) },
-                        supportingText = if (hasSavedPass) ({ Text(stringResource(R.string.setup_password_keep)) }) else null,
+                        supportingText = if (hasSavedPass || lostPass) ({ Text(stringResource(if (lostPass) R.string.setup_password_lost else R.string.setup_password_keep)) }) else null,
                         visualTransformation = if (showPass) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { connect() }),

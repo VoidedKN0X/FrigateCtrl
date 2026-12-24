@@ -48,6 +48,7 @@ object App {
         // Logging out was cut off after the login was erased: only the lock is left to turn off.
         if (vault.enabled && !prefs.isConfigured) { vault.disable(); lock.clearPin() }
         AlertNotifier.createChannels(ctx.applicationContext)
+        Thread({ prefs.renewKeys() }, "login-key").start()
     }
 
     // Versions up to 3.12.1 kept the last crash report and the last live view report in these files; neither is
