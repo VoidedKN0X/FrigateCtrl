@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v3.20.3 (2026-12-24)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9 with a stand-in server, made-up cameras and made-up failures of the secure key: updating from 3.20.2 with the lock on and a login, with the right and wrong PINs and a change of PIN; the keys of the PIN and the login failing, and the login coming back when they worked again; the way back in with a stand-in for the fingerprint, and the reset with a stand-in for the screen lock, then typing the password again. **Not seen on a phone with a separate security chip, a real fingerprint or a real screen lock:** the S9 has no such chip and neither of the two set up. Also not tried: a real Frigate server, "Alerts while locked", and the message for a phone that only doesn't answer for a moment. This repair, as released in MemoCtrl 0.16.1, brought one phone with this fault back in.
 
 ### Fixed
 - **The saved password and session are never lost because the phone's secure storage failed for a moment.** FrigateCtrl wrote back what it couldn't read as empty, when unlocking, changing "Alerts while locked" or turning the lock off. Now the saved text stays exactly as it is until you sign in again.
