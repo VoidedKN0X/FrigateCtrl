@@ -588,4 +588,5 @@
     <string name="setup_not_saved">Connecté, mais le stockage sécurisé du téléphone n\'a pas pu enregistrer votre mot de passe. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="alerts_locked_failed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
     <string name="not_signed_in">Non connecté à Frigate</string>
+    <string name="no_answer_check_first">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
 </resources>

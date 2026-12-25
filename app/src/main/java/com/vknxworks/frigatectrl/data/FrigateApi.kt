@@ -321,10 +321,10 @@ class FrigateApi(private val prefs: Prefs) {
                 publicHttpInUse.value = req.url.host
             }
             val t = token()
-            val resp = chain.proceed(
+            val resp = chain.proceedOnce(
                 if (same && t.isNotEmpty()) req.newBuilder().header("Cookie", "frigate_token=$t").build()
                 else req.newBuilder().removeHeader("Cookie").build()
-            )
+            ) { App.str(R.string.no_answer_check_first) }
             if (same) extractToken(resp)?.let(onToken)
             return resp
         }
@@ -804,7 +804,7 @@ class FrigateApi(private val prefs: Prefs) {
             throw Tls.pinMismatchMessage(e)?.let { Exception(it, e) } ?: e
         } ?: return@withContext
         // The first form isn't on this server (or the export is gone): the other form says which.
-        try { call(order[1]) } catch (e: AuthException) { throw e } catch (_: Exception) { throw Exception(first) }
+        try { call(order[1]) } catch (e: AuthException) { throw e } catch (e: NoAnswerException) { throw e } catch (_: Exception) { throw Exception(first) }
         Unit
     }
 
