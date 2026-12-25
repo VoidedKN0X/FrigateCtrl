@@ -1,6 +1,7 @@
 package com.vknxworks.frigatectrl.data
 
 import android.content.Context
+import com.vknxworks.frigatectrl.data.lock.TwicePrefs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,7 +9,7 @@ import androidx.compose.runtime.setValue
 
 /** User preferences, backed by SharedPreferences and observable from Compose. */
 class Settings(context: Context) {
-    private val sp = context.getSharedPreferences("frigate_settings", Context.MODE_PRIVATE)
+    private val sp = TwicePrefs.of(context, "frigate_settings")
 
     init {
         // FrigateCtrl 3.2.11 removed the optional anonymous statistics. Delete what they stored

@@ -1,6 +1,7 @@
 package com.vknxworks.frigatectrl.notify
 
 import android.content.Context
+import com.vknxworks.frigatectrl.data.lock.TwicePrefs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +14,7 @@ import java.util.UUID
  * when the server was last asked and which review items were already notified.
  */
 class NotifySettings(context: Context) {
-    private val sp = context.applicationContext.getSharedPreferences("notify", Context.MODE_PRIVATE)
+    private val sp = TwicePrefs.of(context.applicationContext, "notify")
     private val state = context.applicationContext.getSharedPreferences("notify_state", Context.MODE_PRIVATE)
 
     private var _enabled by mutableStateOf(sp.getBoolean(K_ENABLED, false))

@@ -574,4 +574,14 @@
     <string name="not_signed_in">Niet ingelogd bij Frigate</string>
     <string name="no_answer_check_first">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
     <string name="page_answered">Er antwoordde een webpagina in plaats van Frigate, dus dit is waarschijnlijk niet gebeurd.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Wat FrigateCtrl op deze telefoon bewaarde (de instellingen, je server of je aanmelding) is beschadigd of leeg. Er is niets gewijzigd. FrigateCtrl wacht tot het gelezen kan worden, of tot je opnieuw begint.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen?</string>
+    <string name="settings_unreadable_sure_body">Wat beschadigd is, moet je opnieuw instellen. Dat kan ook je server, je aanmelding en opties zoals \"Verbergen in screenshots\" zijn. De beschadigde bestanden worden bewaard tot je uitlogt.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="sign_in_not_deleted">De bewaarde aanmelding staat nog op deze telefoon: verwijderen lukte niet, meestal omdat de opslag vol is. Maak wat ruimte vrij, open FrigateCtrl opnieuw en meld je nog een keer af.</string>
 </resources>

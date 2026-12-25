@@ -590,4 +590,14 @@
     <string name="not_signed_in">Nicht bei Frigate angemeldet</string>
     <string name="no_answer_check_first">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
     <string name="page_answered">Statt Frigate hat eine Webseite geantwortet, das wurde also vermutlich nicht ausgeführt.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Was FrigateCtrl auf diesem Telefon gespeichert hat (die Einstellungen, dein Server oder deine Anmeldung), ist beschädigt oder leer. Es wurde nichts geändert. FrigateCtrl wartet, bis es gelesen werden kann oder bis du neu beginnst.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Was beschädigt ist, musst du neu einrichten. Das können auch dein Server, deine Anmeldung und Optionen wie „In Screenshots verbergen“ sein. Die beschädigten Dateien werden aufbewahrt, bis du dich abmeldest.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="sign_in_not_deleted">Die gespeicherte Anmeldung ist noch auf diesem Telefon: Sie konnte nicht gelöscht werden, meist weil der Speicher voll ist. Schaffe etwas Platz, öffne FrigateCtrl erneut und melde dich noch einmal ab.</string>
 </resources>

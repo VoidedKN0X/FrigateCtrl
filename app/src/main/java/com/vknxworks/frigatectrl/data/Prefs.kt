@@ -1,11 +1,12 @@
 package com.vknxworks.frigatectrl.data
 
 import android.content.Context
+import com.vknxworks.frigatectrl.data.lock.TwicePrefs
 import com.vknxworks.frigatectrl.data.lock.LockVault
 
 /** Saved server settings. Password and token are encrypted with an Android Keystore key, see [KeystoreCrypto]. */
 class Prefs(context: Context, private val vault: LockVault) {
-    private val sp = context.getSharedPreferences("frigate_remote", Context.MODE_PRIVATE)
+    private val sp = TwicePrefs.of(context, "frigate_remote")
 
     var baseUrl: String
         get() = sp.getString("base_url", "") ?: ""
@@ -154,9 +155,9 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
 
-    /** On disk when this returns: the app lock only comes off after it. */
+    /** On disk when this returns true: the app lock only comes off after it. */
     @Synchronized
-    fun clear() { sp.edit().clear().putBoolean(HTTP_RULE, true).commit() }
+    fun clear(): Boolean = sp.forget().also { if (it) sp.edit().putBoolean(HTTP_RULE, true).commit() }
 
     private companion object {
         /** Set once the saved server was looked at for [httpPublicBase]. */

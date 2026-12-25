@@ -590,4 +590,14 @@
     <string name="not_signed_in">Non connecté à Frigate</string>
     <string name="no_answer_check_first">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
     <string name="page_answered">Une page web a répondu à la place de Frigate : cela n\'a probablement pas été fait.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Ce que FrigateCtrl a enregistré sur ce téléphone (ses réglages, votre serveur ou votre connexion) est endommagé ou vide. Rien n\'a été modifié. FrigateCtrl attend de pouvoir le lire, ou que vous recommenciez.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer ?</string>
+    <string name="settings_unreadable_sure_body">Ce qui est endommagé devra être configuré à nouveau, y compris peut-être votre serveur, votre connexion et des options comme « Masquer dans les captures d\'écran ». Les fichiers endommagés sont conservés jusqu\'à votre déconnexion.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="sign_in_not_deleted">La connexion enregistrée est toujours sur ce téléphone : elle n\'a pas pu être supprimée, le plus souvent parce que le stockage est plein. Libérez de l\'espace, rouvrez FrigateCtrl et déconnectez-vous à nouveau.</string>
 </resources>

@@ -16,20 +16,25 @@ class LogOutTest {
     private val logOut = LogOut({ note }, { n -> step { note = n } }, { step { lock = false } })
 
     @Test fun loggingOutTurnsTheLockOff() {
-        logOut.run { step { login = false } }
+        logOut.run { step { login = false }; true }
         assertFalse(login); assertFalse(lock); assertFalse(note)
     }
 
     @Test fun cutOffAnywhereTheNextStartFinishesItAndNeverUnlocksALogin() {
         for (after in 0..3) {
             note = false; login = true; lock = true; steps = after
-            runCatching { logOut.run { step { login = false } } }
+            runCatching { logOut.run { step { login = false }; true } }
             assertTrue("after $after", lock || !login)
             steps = Int.MAX_VALUE
             logOut.finish(login)
             assertEquals("after $after", login, lock)
             assertFalse("after $after", note)
         }
+    }
+
+    @Test fun aLoginThatCannotBeErasedKeepsItsLock() {
+        assertFalse(logOut.run { step {}; false })
+        assertTrue(lock); assertFalse(note)
     }
 
     @Test fun aLoginThatCannotBeReadDoesNotTurnTheLockOff() {

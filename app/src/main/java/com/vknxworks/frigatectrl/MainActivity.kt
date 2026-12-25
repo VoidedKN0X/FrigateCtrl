@@ -110,7 +110,7 @@ class MainActivity : FragmentActivity() {
         Thread { Clips.cleanup(appCtx) }.start()
         // Alert notifications: the background check and the registration with ntfy, as they were left.
         // Never in the way of opening the app: a background-check or ntfy problem only means no alerts for now.
-        if (App.prefs.isConfigured) {
+        if (App.prefs.isConfigured && !com.vknxworks.frigatectrl.data.Saved.unreadable) {
             // Off the main thread: starting WorkManager opens its database, which shouldn't hold up the first frame.
             Thread { runCatching { AlertWorker.schedule(appCtx) } }.start()
             runCatching { Push.start(appCtx, App.notify.enabled && App.notify.push) }
@@ -246,7 +246,13 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
     var homeTab by rememberSaveable { mutableStateOf(0) }
     var securityChecked by rememberSaveable { mutableStateOf(false) }
 
-    fun logout() {
+    /** False: it couldn't be done, and the lock stays on. */
+    fun logout(): Boolean {
+        fun failed(text: Int = R.string.settings_unreadable_failed): Boolean {
+            android.widget.Toast.makeText(activity, text, android.widget.Toast.LENGTH_LONG).show()
+            return false
+        }
+        if (!com.vknxworks.frigatectrl.data.Saved.forgetUnreadable()) return failed()
         // Alerts were about this server: notifications off, ntfy registration and shown alerts gone.
         val ctx = activity.applicationContext
         Push.unregister(ctx)
@@ -260,9 +266,11 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         // The app lock protects the saved login; with no login left it's turned off too (it would otherwise have
         // no key to encrypt the next login with while locked). Last, so a logout that is cut off never leaves
         // anything without its lock; the next start then finishes this step (see LogOut).
-        App.logOut.run(eraseLogin = App.prefs::clear)
+        if (!App.logOut.run(eraseLogin = App.prefs::clear)) return failed(R.string.sign_in_not_deleted)
+        com.vknxworks.frigatectrl.data.Saved.dropAsides()
         App.api.reload()
         route = "setup"
+        return true
     }
 
     val inPip = com.vknxworks.frigatectrl.ui.rememberIsInPip()
@@ -282,6 +290,13 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
+    // The settings, the server or the sign-in can't be read: nothing else until that is solved.
+    if (com.vknxworks.frigatectrl.data.Saved.unreadable) {
+        if (lockVm.locked) LockScreen(vm = lockVm, onForgot = { if (logout()) lockVm.unlock() })
+        else com.vknxworks.frigatectrl.ui.SettingsNotice({}, { com.vknxworks.frigatectrl.data.Saved.tryAgain(activity) }) { com.vknxworks.frigatectrl.data.Saved.startOver(activity, App.vault.enabled, App.prefs::clear) }
+        return
     }
 
     // While locked nothing else is composed, so live streams and audio stop too. Also when no login is found: damaged
@@ -309,8 +324,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
             onForgot = {
                 // The PIN encrypts the saved login, so forgetting it means logging out: the lock,
                 // the login and everything kept from the server are wiped.
-                logout()
-                lockVm.unlock()
+                if (logout()) lockVm.unlock()
             },
         )
         return
@@ -404,7 +418,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
                     onBack = { route = "cameras" },
                     onSettings = { route = "settings" },
                     onServer = { route = "setup-edit" },
-                    onLogout = ::logout,
+                    onLogout = { logout() },
                 )
             }
             r == "settings" -> {

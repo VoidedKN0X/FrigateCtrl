@@ -32,7 +32,7 @@ object AlertCheck {
     private suspend fun check(context: Context, hintId: String?): Outcome {
         App.init(context)
         val s = App.notify
-        if (!s.enabled || !App.prefs.isConfigured) return Outcome.Off
+        if (com.vknxworks.frigatectrl.data.Saved.unreadable || !s.enabled || !App.prefs.isConfigured) return Outcome.Off
         // The login is sealed with the app lock and FrigateCtrl is locked: wait until it's unlocked.
         if (App.prefs.loginSealedAway) return Outcome.Locked
         val nowMs = System.currentTimeMillis()

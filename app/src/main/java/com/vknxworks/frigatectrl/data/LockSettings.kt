@@ -1,6 +1,7 @@
 package com.vknxworks.frigatectrl.data
 
 import android.content.Context
+import com.vknxworks.frigatectrl.data.lock.TwicePrefs
 import android.os.SystemClock
 import android.util.Base64
 import androidx.compose.runtime.getValue
@@ -19,7 +20,7 @@ import javax.crypto.spec.PBEKeySpec
  */
 class LockSettings(context: Context) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences("app_lock", Context.MODE_PRIVATE)
+    private val prefs = TwicePrefs.of(appContext, "app_lock")
 
     private var _pinSet by mutableStateOf(prefs.contains(KEY_PIN_HASH))
     /** An old-style PIN from FrigateCtrl 3.2.x that hasn't been upgraded yet. */
@@ -46,13 +47,13 @@ class LockSettings(context: Context) {
     }
 
     /** FLAG_SECURE: screenshots and screen recordings show a blank screen. Off by default. */
-    private var _hideShots by mutableStateOf(prefs.getBoolean(KEY_HIDE_SCREENSHOTS, false))
+    private var _hideShots by mutableStateOf(prefs.getBoolean(KEY_HIDE_SCREENSHOTS, prefs.unreadable))
     var hideScreenshots: Boolean
         get() = _hideShots
         set(v) { _hideShots = v; prefs.edit().putBoolean(KEY_HIDE_SCREENSHOTS, v).apply() }
 
     /** The recent-apps view shows a blank card instead of the app. Off by default. */
-    private var _hideRecents by mutableStateOf(prefs.getBoolean(KEY_HIDE_RECENTS, false))
+    private var _hideRecents by mutableStateOf(prefs.getBoolean(KEY_HIDE_RECENTS, prefs.unreadable))
     var hideRecents: Boolean
         get() = _hideRecents
         set(v) { _hideRecents = v; prefs.edit().putBoolean(KEY_HIDE_RECENTS, v).apply() }

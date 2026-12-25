@@ -44,6 +44,7 @@ object App {
         appContext = ctx.applicationContext
         deleteOldReports(ctx.applicationContext)
         vault = LockVault(ctx.applicationContext, "frigatectrl")
+        com.vknxworks.frigatectrl.data.Saved.look(appContext)
         prefs = Prefs(ctx.applicationContext, vault)
         api = FrigateApi(prefs)
         settings = Settings(ctx.applicationContext)
@@ -54,7 +55,8 @@ object App {
             lock.clearPin()
             resetBiometricKey()
         }
-        logOut.finish(loginThere = prefs.isConfigured)
+        // A login that can't be read is one that is there.
+        if (!com.vknxworks.frigatectrl.data.Saved.unreadable) logOut.finish(loginThere = prefs.isConfigured)
         AlertNotifier.createChannels(ctx.applicationContext)
         Thread({ prefs.renewKeys() }, "login-key").start()
     }
