@@ -336,13 +336,9 @@ class FrigateApi(private val prefs: Prefs) {
                 if (resp.code !in REDIRECT_CODES) return resp
                 val next = resp.header("Location")?.let { req.url.resolve(it) } ?: return resp
                 if (!sameOrigin(next, base)) return resp
-                val keepBody = resp.code == 307 || resp.code == 308
-                val b = req.newBuilder().url(next)
-                if (!keepBody && req.method != "GET" && req.method != "HEAD") {
-                    b.method("GET", null).removeHeader("Content-Type").removeHeader("Content-Length")
-                }
+                val code = resp.code
                 resp.close()
-                req = b.build()
+                req = req.sentOnTo(next, code) ?: throw IOException(App.str(R.string.error_change_redirected, next.host))
                 resp = send(req)
             }
             return resp
