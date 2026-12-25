@@ -4,6 +4,20 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.4 (2026-12-25)
+
+### Fixed
+- **A change is sent to the server once.** When the connection ended before the answer, FrigateCtrl could send the same change again by itself. It now says that no answer came and that the change may have been made, so you can check first.
+- When the saved login can't be opened, the Cameras page says that the sign-in is missing instead of that Frigate can't be reached.
+- A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change. Before, a deleted item could disappear from the list although the server never got the request.
+- **The app lock no longer turns itself off when the saved login can't be read.** At its start, FrigateCtrl took "no login found" for a log-out that was cut off, and turned the lock off. It now writes down that you are logging out first, and only that turns the lock off. Without that note, the lock screen stays, also when no login is found.
+- **Damaged settings or a damaged sign-in no longer count as none.** Android reads such a file as an empty one, so FrigateCtrl could look signed out or go back to the standard settings without a word, and the next change replaced your own. The settings and the sign-in are now saved in two places with a checksum. If one is damaged, the other counts. If both are, FrigateCtrl says so, changes nothing, and lets you try again or start over. Until then there are no background checks for alerts.
+- When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, FrigateCtrl says so. Before, it came back at the next start without a word.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and FrigateCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so FrigateCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v3.20.3 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a stand-in server, made-up cameras and made-up failures of the secure key: updating from 3.20.2 with the lock on and a login, with the right and wrong PINs and a change of PIN; the keys of the PIN and the login failing, and the login coming back when they worked again; the way back in with a stand-in for the fingerprint, and the reset with a stand-in for the screen lock, then typing the password again. **Not seen on a phone with a separate security chip, a real fingerprint or a real screen lock:** the S9 has no such chip and neither of the two set up. Also not tried: a real Frigate server, "Alerts while locked", and the message for a phone that only doesn't answer for a moment. This repair, as released in MemoCtrl 0.16.1, brought one phone with this fault back in.
