@@ -589,4 +589,5 @@
     <string name="alerts_locked_failed">Das konnte gerade nicht geändert werden. Versuche es erneut.</string>
     <string name="not_signed_in">Nicht bei Frigate angemeldet</string>
     <string name="no_answer_check_first">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
+    <string name="page_answered">Statt Frigate hat eine Webseite geantwortet, das wurde also vermutlich nicht ausgeführt.</string>
 </resources>

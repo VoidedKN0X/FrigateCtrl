@@ -358,6 +358,11 @@ class FrigateApi(private val prefs: Prefs) {
                 resp = sendFollowing(original)
             }
         }
+        // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
+        if (original.method != "GET" && original.method != "HEAD" && resp.isPage()) {
+            resp.close()
+            throw IOException(App.str(R.string.page_answered))
+        }
         resp
     }
 

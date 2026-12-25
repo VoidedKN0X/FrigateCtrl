@@ -23,3 +23,6 @@ internal fun Interceptor.Chain.proceedOnce(req: Request, message: () -> String):
         throw e
     }
 }
+
+/** A success that is a web page. */
+internal fun Response.isPage() = isSuccessful && peekBody(512).string().trimStart().startsWith("<")

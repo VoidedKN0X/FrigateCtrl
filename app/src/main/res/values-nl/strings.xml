@@ -573,4 +573,5 @@
     <string name="alerts_locked_failed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
     <string name="not_signed_in">Niet ingelogd bij Frigate</string>
     <string name="no_answer_check_first">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
+    <string name="page_answered">Er antwoordde een webpagina in plaats van Frigate, dus dit is waarschijnlijk niet gebeurd.</string>
 </resources>
