@@ -32,6 +32,22 @@ class LogOutTest {
         }
     }
 
+    @Test fun aLockThatCannotBeTurnedOffIsTriedAtTheNextStart() {
+        var works = false
+        val logOut = LogOut({ note }, { note = it }, { check(works) { "not saved" }; lock = false })
+        assertTrue(logOut.run { login = false; true })
+        assertTrue(lock && note)
+        logOut.finish(loginThere = false)
+        assertTrue(lock && note)
+        works = true
+        logOut.finish(loginThere = false)
+        assertFalse(lock || note)
+        // Logged in again meanwhile: that login keeps its lock.
+        lock = true; note = true
+        logOut.finish(loginThere = true)
+        assertTrue(lock); assertFalse(note)
+    }
+
     @Test fun aLoginThatCannotBeErasedKeepsItsLock() {
         assertFalse(logOut.run { step {}; false })
         assertTrue(lock); assertFalse(note)

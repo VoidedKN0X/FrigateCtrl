@@ -267,6 +267,8 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         // no key to encrypt the next login with while locked). Last, so a logout that is cut off never leaves
         // anything without its lock; the next start then finishes this step (see LogOut).
         if (!App.logOut.run(eraseLogin = App.prefs::clear)) return failed(R.string.sign_in_not_deleted)
+        // The login is gone all the same.
+        if (App.vault.enabled) failed(R.string.lock_off_failed)
         com.vknxworks.frigatectrl.data.Saved.dropAsides()
         App.api.reload()
         route = "setup"

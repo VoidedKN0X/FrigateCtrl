@@ -11,19 +11,19 @@ class LogOut(
     private val note: (Boolean) -> Unit,
     private val lockOff: () -> Unit,
 ) {
-    /** False: the login couldn't be erased, and the lock stays on. */
+    /** False: the login couldn't be erased, and the lock stays on. When only the lock can't be turned off now, the note stays. */
     fun run(eraseLogin: () -> Boolean): Boolean {
         note(true)
         val erased = eraseLogin()
-        if (erased) lockOff()
-        note(false)
+        if (!erased || off()) note(false)
         return erased
     }
 
-    /** At the start of the app: finishes one that was cut off after the login was erased. */
+    /** At the start of the app: finishes one that was cut off, or couldn't turn the lock off, after the login was erased. */
     fun finish(loginThere: Boolean) {
         if (!noted()) return
-        if (!loginThere) lockOff()
-        note(false)
+        if (loginThere || off()) note(false)
     }
+
+    private fun off(): Boolean = runCatching(lockOff).isSuccess
 }

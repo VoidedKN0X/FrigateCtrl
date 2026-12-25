@@ -98,8 +98,14 @@ class Prefs(context: Context, private val vault: LockVault) {
      * that key. Throws, with the lock still on, when the login can't be saved now.
      */
     fun unsealCredentials(disable: () -> Unit) {
-        sealAgain(seal = false)
-        disable()
+        try {
+            sealAgain(seal = false)
+            disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            runCatching { sealIfNeeded() }
+            throw e
+        }
         // The choice only applies while the lock is on: turning the lock on again starts from the most secure.
         sp.edit().remove(ALERTS).commit()
     }
