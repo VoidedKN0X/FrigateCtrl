@@ -67,7 +67,6 @@ import com.vknxworks.frigatectrl.ui.lock.ChooseNewPinScreen
 import com.vknxworks.frigatectrl.ui.lock.LockScreen
 import com.vknxworks.frigatectrl.ui.lock.PinRequestScreen
 import com.vknxworks.frigatectrl.ui.lock.PinRequests
-import com.vknxworks.frigatectrl.ui.lock.resetBiometricKey
 import com.vknxworks.frigatectrl.ui.clearImageCache
 import com.vknxworks.frigatectrl.data.Clips
 import com.vknxworks.frigatectrl.ui.CameraScreen
@@ -258,13 +257,10 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         // Nothing from the old server stays behind: cached thumbnails and temporary clips.
         clearImageCache()
         Clips.cleanup(ctx, all = true)
-        App.prefs.clear()
         // The app lock protects the saved login; with no login left it's turned off too (it would otherwise have
         // no key to encrypt the next login with while locked). Last, so a logout that is cut off never leaves
-        // anything without its lock; the next start then finishes this step (see App.init).
-        App.vault.disable()
-        App.lock.clearPin()
-        resetBiometricKey()
+        // anything without its lock; the next start then finishes this step (see LogOut).
+        App.logOut.run(eraseLogin = App.prefs::clear)
         App.api.reload()
         route = "setup"
     }
@@ -288,14 +284,15 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
 
-    // While locked nothing else is composed, so live streams and audio stop too.
+    // While locked nothing else is composed, so live streams and audio stop too. Also when no login is found: damaged
+    // settings look like that as well.
     // Locked as the app closes (Back, or swiped away): the window is going, so nothing new is drawn in it. The
     // app still starts locked next time.
-    if (lockVm.locked && App.prefs.isConfigured && (activity.isFinishing || activity.isDestroyed)) {
+    if (lockVm.locked && (activity.isFinishing || activity.isDestroyed)) {
         Box(Modifier.fillMaxSize().background(CtrlColors.Background).pulseGlow(LocalCtrlColors.current.isDark))
         return
     }
-    if (lockVm.locked && App.prefs.isConfigured && inPip) {
+    if (lockVm.locked && inPip) {
         // Locked while floating: no camera, only a lock. Expanding the window shows the lock screen.
         Box(Modifier.fillMaxSize().pulseBackground(), contentAlignment = Alignment.Center) {
             androidx.compose.material3.Icon(
@@ -306,7 +303,7 @@ private fun Root(activity: FragmentActivity, lockVm: AppLockViewModel = viewMode
         }
         return
     }
-    if (lockVm.locked && App.prefs.isConfigured) {
+    if (lockVm.locked) {
         LockScreen(
             vm = lockVm,
             onForgot = {

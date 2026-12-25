@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.vknxworks.frigatectrl.data.FrigateApi
 import com.vknxworks.frigatectrl.data.LockSettings
+import com.vknxworks.frigatectrl.data.LogOut
 import com.vknxworks.frigatectrl.data.Prefs
 import com.vknxworks.frigatectrl.data.Settings
 import com.vknxworks.frigatectrl.data.lock.LockVault
 import com.vknxworks.frigatectrl.notify.AlertNotifier
 import com.vknxworks.frigatectrl.notify.NotifySettings
+import com.vknxworks.frigatectrl.ui.lock.resetBiometricKey
 
 /** Tiny service locator. */
 object App {
@@ -19,6 +21,8 @@ object App {
     lateinit var settings: Settings
         private set
     lateinit var lock: LockSettings
+        private set
+    lateinit var logOut: LogOut
         private set
     /** The app lock's PIN, fingerprint key and the key that encrypts the login while locked. */
     lateinit var vault: LockVault
@@ -45,8 +49,12 @@ object App {
         settings = Settings(ctx.applicationContext)
         lock = LockSettings(ctx.applicationContext)
         notify = NotifySettings(ctx.applicationContext)
-        // Logging out was cut off after the login was erased: only the lock is left to turn off.
-        if (vault.enabled && !prefs.isConfigured) { vault.disable(); lock.clearPin() }
+        logOut = LogOut({ lock.loggingOut }, { lock.loggingOut = it }) {
+            vault.disable()
+            lock.clearPin()
+            resetBiometricKey()
+        }
+        logOut.finish(loginThere = prefs.isConfigured)
         AlertNotifier.createChannels(ctx.applicationContext)
         Thread({ prefs.renewKeys() }, "login-key").start()
     }

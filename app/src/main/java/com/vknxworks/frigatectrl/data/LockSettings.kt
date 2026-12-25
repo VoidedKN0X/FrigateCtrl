@@ -60,6 +60,11 @@ class LockSettings(context: Context) {
     /** Lets the lock screen submit as soon as enough digits are entered. */
     val pinLength: Int get() = prefs.getInt(KEY_PIN_LENGTH, 0)
 
+    /** Logging out has begun and isn't done yet (see [LogOut]). Written to disk before returning. */
+    var loggingOut: Boolean
+        get() = prefs.getBoolean(KEY_LOGGING_OUT, false)
+        set(v) { prefs.edit().apply { if (v) putBoolean(KEY_LOGGING_OUT, true) else remove(KEY_LOGGING_OUT) }.commit() }
+
     fun clearPin() {
         prefs.edit()
             .remove(KEY_PIN_LENGTH).remove(KEY_PIN_HASH).remove(KEY_PIN_SALT)
@@ -149,6 +154,7 @@ class LockSettings(context: Context) {
         const val KEY_HIDE_SCREENSHOTS = "hide_screenshots"
         const val KEY_HIDE_RECENTS = "hide_recents"
         const val KEY_FAILED = "pin_failed"
+        const val KEY_LOGGING_OUT = "logging_out"
         const val KEY_LOCKOUT_UNTIL = "pin_lockout_until"
         const val KEY_LOCKOUT_LEN = "pin_lockout_len"
         const val KEY_LOCKOUT_ELAPSED = "pin_lockout_elapsed"

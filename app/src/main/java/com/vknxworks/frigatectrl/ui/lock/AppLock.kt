@@ -327,8 +327,6 @@ class AppLockViewModel : ViewModel() {
     private var ticker: kotlinx.coroutines.Job? = null
 
     init {
-        // An old PIN without a server to protect (logged out) has nothing to upgrade.
-        if (settings.legacyPinSet && !App.prefs.isConfigured) { settings.clearPin(); resetBiometricKey(); locked = false }
         refreshLockout()
     }
 
