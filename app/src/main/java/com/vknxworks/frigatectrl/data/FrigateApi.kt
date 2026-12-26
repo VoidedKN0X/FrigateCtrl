@@ -167,7 +167,7 @@ class FrigateApi(private val prefs: Prefs) {
                         // Never with an empty password because the saved one can't be opened: Frigate counts that as a wrong try.
                         val password = if (prefs.username.isBlank()) null else prefs.readPassword() as? Secret.Text
                         if (password == null) null
-                        else doLogin(loginClient(base, key.pin, key.httpOk, key.publicHttp), baseUrl, prefs.username, password.value)
+                        else doLogin(loginClient(base, key.pin, key.httpOk, key.publicHttp), baseUrl, prefs.username, password.value).also { App.signInWorks() }
                     }
                 )
             } else {

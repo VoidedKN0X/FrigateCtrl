@@ -143,6 +143,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
         // Only the unchanged server from before the private-addresses rule keeps its exception.
         if (!prefs.mayUsePublicHttp(base)) prefs.httpPublicBase = ""
         App.api.reload()
+        App.signInWorks()
     }
 
     /** Asks the user to confirm the certificate [base] presents (nothing is sent to it first). */

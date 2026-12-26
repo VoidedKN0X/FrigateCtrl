@@ -45,8 +45,11 @@ object AlertCheck {
             if (hintId != null && list.none { it.id == hintId }) App.api.review(hintId)?.let { if (!it.reviewed) list += it }
             list
         } catch (_: Exception) {
+            // Refused, so it isn't sent again by itself: no alert comes until you open the app. That is said, once.
+            if (App.prefs.loginRefused && !App.prefs.refusalTold && AlertNotifier.postRefused(context, s)) App.prefs.refusalTold = true
             return Outcome.Failed
         }
+        AlertNotifier.signInWorks(context)
         val seen = s.seen()
         val wanted = items.asSequence()
             // Older ones only when they're still going on and have become an alert since (a detection turns

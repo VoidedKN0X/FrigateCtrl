@@ -35,6 +35,7 @@ object AlertNotifier {
 
     private const val GROUP = "frigatectrl.reviews"
     private const val SUMMARY_ID = 1
+    private const val REFUSED_ID = 2
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
@@ -169,6 +170,30 @@ object AlertNotifier {
         } catch (_: Exception) {
             // Permission taken away meanwhile, or Android refused the notification (a picture too large to send).
         }
+    }
+
+    /** Frigate refused the saved sign-in, so alerts have stopped. No camera or server in it. False: it couldn't be shown. */
+    @android.annotation.SuppressLint("MissingPermission")
+    fun postRefused(context: Context, settings: NotifySettings): Boolean {
+        if (!canPost(context)) return false
+        val open = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val text = context.getString(R.string.nt_refused_text)
+        val n = NotificationCompat.Builder(context, CH_ALERTS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
+            .setContentTitle(context.getString(R.string.nt_refused_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setSilent(settings.inQuietHours())
+            .setContentIntent(PendingIntent.getActivity(context, REFUSED_ID, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .build()
+        return runCatching { NotificationManagerCompat.from(context).notify(REFUSED_ID, n) }.isSuccess
+    }
+
+    fun signInWorks(context: Context) {
+        runCatching { NotificationManagerCompat.from(context).cancel(REFUSED_ID) }
     }
 
     /** Groups several alerts into one stack in the shade. */

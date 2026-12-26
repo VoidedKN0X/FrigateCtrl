@@ -7,7 +7,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ## v3.20.6 (2026-12-26)
 
 ### Fixed
-- **A sign-in that Frigate refused is no longer sent again by itself.** With a password that had changed, every picture and every check sent the old one once more, and a server that blocks an address after a few tries could lock you out. Now it goes out once. After that FrigateCtrl waits until you sign in again, tap "Retry", pull the page down or open the app anew. When a session has just ended, only one sign-in goes out for everything that is loading.
+- **A sign-in that Frigate refused is no longer sent again by itself.** With a password that had changed, every picture and every check sent the old one once more, and a server that blocks an address after a few tries could lock you out. Now it goes out once. After that FrigateCtrl waits until you sign in again, tap "Retry", pull the page down or open the app anew. When a session has just ended, only one sign-in goes out for everything that is loading. If that happens in the background, a notification says that alerts have stopped.
 - **Alerts are also checked while your internet is down.** On a Wi-Fi without internet the check in the background waited, also when Frigate was right there at home.
 - When the app lock is turned off while the phone's secure storage is busy, the saved sign-in could stay locked with a key that was then deleted, so that you had to sign in again. Found by reading the code. Now the lock stays on and says so.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.

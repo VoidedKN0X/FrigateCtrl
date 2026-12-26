@@ -390,6 +390,8 @@
     <string name="nt_test_text">Notification de test de FrigateCtrl</string>
     <string name="nt_public_alert">Nouvelle alerte</string>
     <string name="nt_public_detection">Nouvelle détection</string>
+    <string name="nt_refused_title">Les alertes sont arrêtées</string>
+    <string name="nt_refused_text">Frigate a refusé la connexion enregistrée. Ouvrez FrigateCtrl pour vous reconnecter.</string>
 
     <!-- Server exports -->
     <string name="tab_exports">Exports</string>

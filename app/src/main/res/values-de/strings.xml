@@ -390,6 +390,8 @@
     <string name="nt_test_text">Testbenachrichtigung von FrigateCtrl</string>
     <string name="nt_public_alert">Neuer Alarm</string>
     <string name="nt_public_detection">Neue Erkennung</string>
+    <string name="nt_refused_title">Es kommen keine Alarme mehr</string>
+    <string name="nt_refused_text">Frigate hat die gespeicherte Anmeldung abgelehnt. Öffne FrigateCtrl, um dich neu anzumelden.</string>
 
     <!-- Server exports -->
     <string name="tab_exports">Exporte</string>

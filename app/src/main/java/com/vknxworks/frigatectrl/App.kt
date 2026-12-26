@@ -36,6 +36,9 @@ object App {
     /** Text from strings.xml for code that has no Context of its own (errors from the data layer). */
     fun str(@StringRes id: Int, vararg args: Any): String = appContext.getString(id, *args)
 
+    /** Frigate took the sign-in: the notification that alerts have stopped goes. */
+    fun signInWorks() = AlertNotifier.signInWorks(appContext)
+
     // Started from MainActivity, the background check or a push, whichever comes first (all on the main thread
     // or a worker thread), so only one of them sets everything up.
     @Synchronized
