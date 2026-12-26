@@ -4,6 +4,12 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.5 (2026-12-26)
+
+### Fixed
+- **A change after a short pause no longer fails.** Many servers and proxies end a connection after some seconds without use. An export, a deletion or a "reviewed" sent just after that could end in "it isn't known whether this was done", although the server was there and never got it. Changes now get their own connection, and still go out only once.
+- "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+
 ## v3.20.4 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Frigate server. With a server that takes a change and then closes the connection without an answer, one tap on "Delete" for an export in 3.20.3 reached the server six times; in this version once, and FrigateCtrl said that it isn't known whether it was done. When the server sent the change on to another address, FrigateCtrl said that it wasn't carried out. A build like the released one, updated from 3.20.3 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused; on its own, the lock turned on, off and on again. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with both copies of the settings damaged FrigateCtrl said so and waited; Try again brought everything back once the files could be read, and Start over went on with the standard settings and the same sign-in, the damaged files put aside; both times FrigateCtrl opened again by itself and asked for the PIN. "Forgot PIN?" logged out and removed the server and the lock. Not tried on a phone: a damaged sign-in or a login that can't be opened, a log-out that is cut off or meets full storage, turning the lock off with full storage, both copies of the lock file damaged, a web page instead of the server's answer, marking clips as reviewed, "Forgot PIN?" with something that can't be deleted, and the fingerprint with this version.

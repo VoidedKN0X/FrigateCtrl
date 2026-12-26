@@ -589,7 +589,7 @@
     <string name="setup_not_saved">Connecté, mais le stockage sécurisé du téléphone n\'a pas pu enregistrer votre mot de passe. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="alerts_locked_failed">Impossible de modifier ce réglage pour l\'instant. Réessayez.</string>
     <string name="not_signed_in">Non connecté à Frigate</string>
-    <string name="no_answer_check_first">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
+    <string name="no_answer_check_first">On ignore si c\'est fait : pas de réponse. Vérifiez d\'abord.</string>
     <string name="page_answered">Une page web a répondu à la place de Frigate : cela n\'a probablement pas été fait.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
     <string name="settings_unreadable_body">Ce que FrigateCtrl a enregistré sur ce téléphone (ses réglages, votre serveur ou votre connexion) est endommagé ou vide. Rien n\'a été modifié. FrigateCtrl attend de pouvoir le lire, ou que vous recommenciez.</string>

@@ -590,7 +590,7 @@
     <string name="setup_not_saved">Signed in, but the phone\'s secure storage couldn\'t save your password. Nothing was changed. Try again, or restart the phone first.</string>
     <string name="alerts_locked_failed">Couldn\'t change this now. Try again.</string>
     <string name="not_signed_in">Not signed in to Frigate</string>
-    <string name="no_answer_check_first">The server didn\'t answer, so it isn\'t known whether this was done. Check first before you do it again.</string>
+    <string name="no_answer_check_first">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="page_answered">A web page answered instead of Frigate, so this was probably not done.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>
     <string name="settings_unreadable_body">What FrigateCtrl saved on this phone (its settings, your server or your sign-in) is damaged or empty. Nothing was changed. FrigateCtrl waits until it can be read, or until you start over.</string>

@@ -771,7 +771,7 @@ class FrigateApi(private val prefs: Prefs) {
         // A slash would end the path segment in the old form; it isn't allowed in a name there.
         val legacy = Request.Builder().url(url("/api/export/${enc(id)}/${enc(clean.replace('/', '-'))}"))
             .patch(ByteArray(0).toRequestBody(null)).build()
-        val oldForm = http.newCall(legacy).execute().use { r ->
+        val oldForm = http.callFor(legacy).execute().use { r ->
             if (r.isSuccessful) true
             else if (r.code in setOf(404, 405, 422)) false
             else throw Exception(serverMessage(r))
@@ -793,7 +793,7 @@ class FrigateApi(private val prefs: Prefs) {
             .post(JSONObject().put("ids", JSONArray(listOf(id))).toString().toRequestBody(JSON)).build()
         val order = if (ExportRequests.bulkDelete(frigateVersion())) listOf(bulk, single) else listOf(single, bulk)
         val first = try {
-            http.newCall(order[0]).execute().use { r ->
+            http.callFor(order[0]).execute().use { r ->
                 when {
                     r.code == 401 -> throw AuthException(sessionExpired())
                     r.isSuccessful -> null
@@ -815,7 +815,7 @@ class FrigateApi(private val prefs: Prefs) {
 
     /** Runs [req]; on failure throws with Frigate's own message ("No recordings found for time range"). */
     private fun call(req: Request): String = try {
-        http.newCall(req).execute().use { r ->
+        http.callFor(req).execute().use { r ->
             if (r.code == 401) throw AuthException(sessionExpired())
             if (!r.isSuccessful) throw Exception(serverMessage(r))
             r.body?.string().orEmpty()
@@ -840,11 +840,11 @@ class FrigateApi(private val prefs: Prefs) {
             val body = JSONObject().put("ids", JSONArray(ids)).put("reviewed", true).toString()
             val req = Request.Builder().url(url("/api/reviews/viewed"))
                 .post(body.toRequestBody("application/json".toMediaType())).build()
-            http.newCall(req).execute().use { if (!it.isSuccessful) throw Exception(App.str(R.string.error_http, it.code)) }
+            http.callFor(req).execute().use { if (!it.isSuccessful) throw Exception(App.str(R.string.error_http, it.code)) }
         } else {
             for (id in ids) {
                 val req = Request.Builder().url(url("/api/review/$id/viewed")).delete().build()
-                http.newCall(req).execute().use { if (!it.isSuccessful) throw Exception(App.str(R.string.error_http, it.code)) }
+                http.callFor(req).execute().use { if (!it.isSuccessful) throw Exception(App.str(R.string.error_http, it.code)) }
             }
         }
     }

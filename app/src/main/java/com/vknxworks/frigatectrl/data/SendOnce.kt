@@ -1,7 +1,9 @@
 package com.vknxworks.frigatectrl.data
 
+import okhttp3.Call
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
@@ -24,6 +26,9 @@ internal fun Interceptor.Chain.proceedOnce(req: Request, message: () -> String):
         throw e
     }
 }
+
+/** A change gets a connection of its own ([forChanges]). That is chosen here: an interceptor comes too late for it. */
+internal fun OkHttpClient.callFor(req: Request): Call = (if (req.isChange()) forChanges() else this).newCall(req)
 
 /** Everything but reading and signing in. */
 private fun Request.isChange() = method != "GET" && method != "HEAD" && !url.encodedPath.endsWith("/api/login")

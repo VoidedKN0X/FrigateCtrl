@@ -573,7 +573,7 @@
     <string name="setup_not_saved">Ingelogd, maar de beveiligde opslag van de telefoon kon je wachtwoord niet bewaren. Er is niets veranderd. Probeer het opnieuw of start eerst de telefoon opnieuw.</string>
     <string name="alerts_locked_failed">Dit kon nu niet worden gewijzigd. Probeer het opnieuw.</string>
     <string name="not_signed_in">Niet ingelogd bij Frigate</string>
-    <string name="no_answer_check_first">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
+    <string name="no_answer_check_first">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="page_answered">Er antwoordde een webpagina in plaats van Frigate, dus dit is waarschijnlijk niet gebeurd.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Wat FrigateCtrl op deze telefoon bewaarde (de instellingen, je server of je aanmelding) is beschadigd of leeg. Er is niets gewijzigd. FrigateCtrl wacht tot het gelezen kan worden, of tot je opnieuw begint.</string>
