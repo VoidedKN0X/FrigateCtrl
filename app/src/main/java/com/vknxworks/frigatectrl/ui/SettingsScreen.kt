@@ -155,20 +155,7 @@ fun SettingsScreen(onBack: () -> Unit, onNotifications: () -> Unit = {}) {
                         stringResource(if (bioAvailable || vault.biometricEnabled) R.string.lock_fingerprint_settings_subtitle else R.string.lock_fingerprint_unavailable),
                         vault.biometricEnabled, enabled = bioAvailable || vault.biometricEnabled,
                     ) { on ->
-                        val act = ctx.lockActivity() as? FragmentActivity
-                        if (on && act != null) {
-                            // A fresh key each time, bound to the fingerprints enrolled now.
-                            val cipher = vault.biometricEnrolCipher()
-                            if (cipher == null) Toast.makeText(ctx, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
-                            // Android can refuse to show the prompt (for example while the app is being left): no crash.
-                            else runCatching {
-                                showBiometricPrompt(act, ctx.getString(R.string.lock_fingerprint_enable_title), cipher, subtitle = ctx.getString(R.string.lock_fingerprint_enable_subtitle)) {
-                                    if (!vault.finishBiometricEnrol(it)) Toast.makeText(ctx, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show()
-                                }
-                            }.onFailure { Toast.makeText(ctx, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show() }
-                        } else if (!on) {
-                            vault.disableBiometric()
-                        }
+                        if (on) PinRequests.request = PinRequest.FINGERPRINT else vault.disableBiometric()
                     }
                     // Seconds; -1 = only when the app restarts.
                     val afters = listOf(0, 60, 300, 900, 3600, -1)

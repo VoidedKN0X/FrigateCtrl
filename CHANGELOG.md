@@ -6,9 +6,16 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v3.20.5 (2026-12-26)
 
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
 ### Fixed
 - **A change after a short pause no longer fails.** Many servers and proxies end a connection after some seconds without use. An export, a deletion or a "reviewed" sent just after that could end in "it isn't known whether this was done", although the server was there and never got it. Changes now get their own connection, and still go out only once.
 - "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+- If FrigateCtrl locked in the very moment your PIN was being checked to change it or to turn the lock off, the lock page stayed in front, but your saved login was readable to the app behind it. Found by reading the code. It stays locked now.
+- Turning the lock off is refused when the app locks at that same moment, so that nothing it protects can get lost.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
 
 ## v3.20.4 (2026-12-25)
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.content.Context
+import android.widget.Toast
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
 import android.os.SystemClock
@@ -59,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
@@ -237,7 +239,7 @@ suspend fun enableAppLock(pin: String) = withContext(Dispatchers.Default) {
 
 /** Turns the app lock off (after the PIN was confirmed): the login goes back to Keystore-only encryption first. */
 fun disableAppLock() {
-    App.prefs.unsealCredentials { App.vault.disable() }
+    App.prefs.turnLockOff()
 }
 
 /** Whether the app is locked. Survives rotation; a fresh process always starts locked. */
@@ -499,6 +501,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
         return
     }
     val context = LocalContext.current
+    val texts = LocalResources.current
     val activity = remember(context) { context.lockActivity() as? FragmentActivity }
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -524,7 +527,7 @@ fun LockScreen(vm: AppLockViewModel, onForgot: () -> Unit) {
                 // Fingerprints changed: the PIN is needed.
                 if (vm.keyLost) vm.fingerprintRefused() else vm.biometricInvalidated = vm.vault.fingerprintsChanged
             } else {
-                showBiometricPrompt(activity, context.getString(R.string.lock_fingerprint_title), cipher, subtitle = context.getString(R.string.lock_fingerprint_subtitle)) {
+                showBiometricPrompt(activity, texts.getString(R.string.lock_fingerprint_title), cipher, subtitle = texts.getString(R.string.lock_fingerprint_subtitle)) {
                     vm.unlockWithFingerprint(it)
                 }
             }
@@ -706,6 +709,8 @@ fun ChooseNewPinScreen(vm: AppLockViewModel) {
 @Composable
 fun PinRequestScreen(request: PinRequest) {
     val vault = App.vault
+    val context = LocalContext.current
+    val texts = LocalResources.current
     val done = { PinRequests.request = null }
     when (request) {
         PinRequest.ENABLE -> PinSetupScreen(
@@ -735,6 +740,28 @@ fun PinRequestScreen(request: PinRequest) {
             verifyOnly = true,
             cancellable = true,
             onDone = { withContext(Dispatchers.Default) { disableAppLock() }; done() },
+            onCancel = done,
+        )
+        // With the PIN first: an app left open must not let somebody else's finger in for good.
+        PinRequest.FINGERPRINT -> PinSetupScreen(
+            vault = vault,
+            title = stringResource(R.string.lock_fingerprint_enable_title),
+            intro = "",
+            verifyCurrent = true,
+            verifyOnly = true,
+            cancellable = true,
+            checkPin = vault::allowFingerprint,
+            failed = R.string.lock_fingerprint_setup_failed,
+            onDone = {
+                // A fresh key each time, bound to the fingerprints the phone knows now.
+                val cipher = checkNotNull(withContext(Dispatchers.Default) { vault.biometricEnrolCipher() })
+                val failed = { Toast.makeText(context, R.string.lock_fingerprint_setup_failed, Toast.LENGTH_SHORT).show() }
+                showBiometricPrompt(
+                    checkNotNull(context.lockActivity() as? FragmentActivity), texts.getString(R.string.lock_fingerprint_enable_title), cipher,
+                    subtitle = texts.getString(R.string.lock_fingerprint_enable_subtitle),
+                ) { if (!vault.finishBiometricEnrol(it)) failed() }
+                done()
+            },
             onCancel = done,
         )
     }

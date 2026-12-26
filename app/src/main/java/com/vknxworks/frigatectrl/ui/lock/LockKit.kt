@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -81,7 +82,7 @@ import kotlin.math.roundToInt
 // changing and confirming the app PIN. Each app keeps its own colours through its theme.
 
 /** What a PIN screen on top of the app is for. */
-enum class PinRequest { ENABLE, CHANGE, DISABLE }
+enum class PinRequest { ENABLE, CHANGE, DISABLE, FINGERPRINT }
 
 /** The PIN screen shown on top of the app (from Settings), or null. Cleared when the app locks. */
 object PinRequests {
@@ -158,8 +159,9 @@ fun ResetLockDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 }
 
 /**
- * Choosing a PIN (twice), changing it (current, then new twice) or confirming it to turn the lock off.
- * [onDone] runs in a coroutine; a failure shows "Couldn't save the PIN".
+ * Choosing a PIN (twice), changing it (current, then new twice) or confirming it, to turn the lock off or the fingerprint
+ * on. [onDone] runs in a coroutine; when it fails, the page stays and says [failed]. While a PIN is checked or saved, Back
+ * and Cancel do nothing: it would go on underneath, and count.
  */
 @Composable
 fun PinSetupScreen(
@@ -171,9 +173,10 @@ fun PinSetupScreen(
     onDone: suspend (String) -> Unit,
     onCancel: () -> Unit,
     verifyOnly: Boolean = false,
+    checkPin: (String) -> LockVault.PinResult = vault::unlockWithPin,
+    failed: Int = if (verifyOnly) R.string.lock_off_failed else R.string.lock_save_failed,
 ) {
-    val context = LocalContext.current
-    val activity = context.lockActivity()
+    val activity = LocalContext.current.lockActivity()
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val shake = remember { Animatable(0f) }
@@ -181,8 +184,9 @@ fun PinSetupScreen(
     var step by remember { mutableIntStateOf(if (verifyCurrent) 0 else 1) }
     var pin by remember { mutableStateOf("") }
     var first by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
     // Only checking the current PIN waits; choosing a new one after the fingerprint opened the lock does not.
     var lockout by remember { mutableLongStateOf(if (verifyCurrent) vault.lockoutRemaining() else 0L) }
 
@@ -193,9 +197,12 @@ fun PinSetupScreen(
         }
     }
 
-    BackHandler { if (cancellable) onCancel() else activity?.moveTaskToBack(true) }
+    BackHandler {
+        if (busy) return@BackHandler
+        if (cancellable) onCancel() else activity?.moveTaskToBack(true)
+    }
 
-    fun wrong(text: String) {
+    fun wrong(text: Int) {
         message = text
         pin = ""
         scope.shakePin(shake, haptics)
@@ -203,8 +210,13 @@ fun PinSetupScreen(
 
     fun finish(newPin: String) {
         busy = true
+        saving = true
         scope.launch {
-            runCatching { onDone(newPin) }.onFailure { busy = false; wrong(context.getString(if (verifyOnly) R.string.lock_off_failed else R.string.lock_save_failed)) }
+            runCatching { onDone(newPin) }.onFailure {
+                busy = false
+                saving = false
+                wrong(failed)
+            }
         }
     }
 
@@ -217,7 +229,7 @@ fun PinSetupScreen(
                 busy = true
                 scope.launch {
                     // Slow on purpose (it makes guessing slow too), and counts towards the wrong-PIN wait.
-                    val result = withContext(Dispatchers.Default) { vault.unlockWithPin(entered) }
+                    val result = withContext(Dispatchers.Default) { checkPin(entered) }
                     busy = false
                     if (result == LockVault.PinResult.Ok) {
                         pin = ""
@@ -225,14 +237,14 @@ fun PinSetupScreen(
                         if (verifyOnly) finish(entered) else step = 1
                     } else {
                         lockout = vault.lockoutRemaining()
-                        wrong(context.getString(if (result == LockVault.PinResult.NotTried) R.string.lock_no_answer else R.string.lock_wrong_pin))
+                        wrong(if (result == LockVault.PinResult.NotTried) R.string.lock_no_answer else R.string.lock_wrong_pin)
                     }
                 }
             }
             1 -> {
                 if (pin.length < LockVault.PIN_MIN) return
                 if (isObviousPin(pin)) {
-                    wrong(context.getString(R.string.lock_too_easy))
+                    wrong(R.string.lock_too_easy)
                     return
                 }
                 first = pin
@@ -244,7 +256,7 @@ fun PinSetupScreen(
                 if (pin != first) {
                     first = ""
                     step = 1
-                    wrong(context.getString(R.string.lock_mismatch))
+                    wrong(R.string.lock_mismatch)
                     return
                 }
                 finish(pin)
@@ -255,13 +267,14 @@ fun PinSetupScreen(
     PinPadScreen(
         title = title,
         message = when {
+            saving -> stringResource(R.string.lock_saving)
             lockout > 0 -> lockoutText(lockout)
-            message != null -> message!!
+            message != null -> stringResource(message!!)
             step == 0 -> stringResource(R.string.lock_current_pin)
             step == 1 -> intro
             else -> stringResource(R.string.lock_repeat_pin)
         },
-        isError = lockout > 0 || message != null,
+        isError = !saving && (lockout > 0 || message != null),
         pin = pin,
         shake = shake.value,
         checking = busy,
@@ -271,7 +284,7 @@ fun PinSetupScreen(
         onConfirm = ::next,
         showConfirm = pin.length >= LockVault.PIN_MIN,
         confirmLabel = stringResource(if (step == 2 || (step == 0 && verifyOnly)) R.string.lock_done else R.string.lock_next),
-        bottom = { if (cancellable) TextButton(onClick = onCancel) { Text(stringResource(R.string.lock_cancel), color = CtrlColors.Muted) } },
+        bottom = { if (cancellable) TextButton(onClick = onCancel, enabled = !busy) { Text(stringResource(R.string.lock_cancel), color = CtrlColors.Muted) } },
     )
 }
 
@@ -334,7 +347,8 @@ fun PinPadScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isError) CtrlColors.Error else CtrlColors.Muted,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(max = 340.dp),
+                        minLines = 2,
+                        modifier = Modifier.widthIn(max = 340.dp).keepsHeight(),
                     )
                     Spacer(Modifier.height(28.dp))
                     Box(Modifier.height(20.dp).offset { IntOffset(shake.roundToInt(), 0) }, contentAlignment = Alignment.Center) {
@@ -394,6 +408,27 @@ fun PinPadScreen(
                 }
             }
         }
+    }
+}
+
+/** As tall as the tallest it was at this width: a long message that goes away at the first digit doesn't move the keys under your finger. */
+@Composable
+internal fun Modifier.keepsHeight(): Modifier {
+    val was = remember { TallestAtWidth() }
+    return layout { content, room ->
+        val p = content.measure(room)
+        layout(p.width, was.with(room.maxWidth, p.height)) { p.place(0, 0) }
+    }
+}
+
+internal class TallestAtWidth {
+    private var width = -1
+    private var height = 0
+
+    fun with(atWidth: Int, tall: Int): Int {
+        height = if (atWidth == width) maxOf(height, tall) else tall
+        width = atWidth
+        return height
     }
 }
 

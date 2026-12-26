@@ -94,18 +94,11 @@ class Prefs(context: Context, private val vault: LockVault) {
     }
 
     /**
-     * Turning the app lock off (unlocked): the login is saved without the lock's key first, then [disable] forgets
-     * that key. Throws, with the lock still on, when the login can't be saved now.
+     * Turning the app lock off (the PIN was confirmed): the login is saved without the lock's key first, then the lock
+     * forgets that key. Throws, with the lock still on, when the login can't be saved now or the app locked.
      */
-    fun unsealCredentials(disable: () -> Unit) {
-        try {
-            sealAgain(seal = false)
-            disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            runCatching { sealIfNeeded() }
-            throw e
-        }
+    fun turnLockOff() {
+        vault.turnOff(sealAgain = ::sealIfNeeded) { sealAgain(seal = false) }
         // The choice only applies while the lock is on: turning the lock on again starts from the most secure.
         sp.edit().remove(ALERTS).commit()
     }
