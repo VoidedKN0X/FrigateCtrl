@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.frigatectrl.App
@@ -77,6 +78,7 @@ private val MOTION_RANGES = listOf(1, 6, 24, 72)
 @Composable
 fun MotionSearchScreen(camera: String, onBack: () -> Unit, onOpenAt: (Double) -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     var left by remember { mutableFloatStateOf(0.25f) }
     var top by remember { mutableFloatStateOf(0.25f) }
@@ -106,7 +108,7 @@ fun MotionSearchScreen(camera: String, onBack: () -> Unit, onOpenAt: (Double) ->
                     val s = App.api.motionSearchStatus(camera, id)
                     if (s != null) status = s
                     if (s != null && !s.running) {
-                        if (s.status == "failed") error = s.message ?: ctx.getString(R.string.motion_search_failed)
+                        if (s.status == "failed") error = s.message ?: texts.getString(R.string.motion_search_failed)
                         break
                     }
                     // An answer that can't be read (a proxy page, no status) again and again, or a search that
@@ -114,7 +116,7 @@ fun MotionSearchScreen(camera: String, onBack: () -> Unit, onOpenAt: (Double) ->
                     unreadable = if (s == null) unreadable + 1 else 0
                     if (MotionPoll.giveUp(unreadable, android.os.SystemClock.elapsedRealtime() - startedAt)) {
                         withContext(NonCancellable) { runCatching { App.api.cancelMotionSearch(camera, id) } }
-                        error = ctx.getString(R.string.motion_search_failed)
+                        error = texts.getString(R.string.motion_search_failed)
                         break
                     }
                     delay(1500)
@@ -124,7 +126,7 @@ fun MotionSearchScreen(camera: String, onBack: () -> Unit, onOpenAt: (Double) ->
                 id?.let { withContext(NonCancellable) { App.api.cancelMotionSearch(camera, it) } }
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: ctx.getString(R.string.motion_search_failed)
+                error = e.message ?: texts.getString(R.string.motion_search_failed)
             } finally {
                 jobId = null
                 job = null

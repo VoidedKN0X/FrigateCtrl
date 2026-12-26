@@ -68,6 +68,7 @@ import javax.net.ssl.SSLException
 import javax.net.ssl.SSLPeerUnverifiedException
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.vknxworks.frigatectrl.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,6 +101,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val texts = LocalResources.current
 
     // Security prompts: a self-signed certificate to confirm, or an http address to confirm.
     var certPrompt by remember { mutableStateOf<Pair<String, CertInfo>?>(null) }
@@ -112,7 +114,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
      */
     fun offerHttp(base: String) {
         if (publicLiteral(base) && !prefs.mayUsePublicHttp(base)) {
-            error = ctx.getString(R.string.error_http_public, base.toHttpUrlOrNull()?.host ?: base)
+            error = texts.getString(R.string.error_http_public, base.toHttpUrlOrNull()?.host ?: base)
         } else {
             httpPrompt = base
         }
@@ -152,7 +154,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 certPrompt = base to fetchCertInfo(base)
             } catch (e: Exception) {
                 if (httpFallback != null && e is IOException && e !is SSLException) offerHttp(httpFallback)
-                else error = ctx.getString(R.string.cert_read_failed, e.message ?: e.javaClass.simpleName)
+                else error = texts.getString(R.string.cert_read_failed, e.message ?: e.javaClass.simpleName)
             }
             busy = false
         }
@@ -173,7 +175,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 val tok = App.api.login(base, user.trim(), password, pin, httpOk)
                 val saved = runCatching { save(base, tok, pin, password) }.isSuccess
                 busy = false
-                if (saved) onDone() else error = ctx.getString(R.string.setup_not_saved)
+                if (saved) onDone() else error = texts.getString(R.string.setup_not_saved)
                 return@launch
             } catch (e: Exception) {
                 busy = false
@@ -183,8 +185,8 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
                     e is com.vknxworks.frigatectrl.data.PublicHttpRefusedException -> error = e.message
                     // The pinned certificate no longer matches: show the new one and let the user decide.
                     insecure && pin.isNotBlank() && certError -> promptCert(base, changed = true)
-                    certError || e is SSLPeerUnverifiedException -> error = ctx.getString(R.string.cert_not_trusted)
-                    e is SSLException -> error = ctx.getString(R.string.tls_failed, e.message ?: e.javaClass.simpleName)
+                    certError || e is SSLPeerUnverifiedException -> error = texts.getString(R.string.cert_not_trusted)
+                    e is SSLException -> error = texts.getString(R.string.tls_failed, e.message ?: e.javaClass.simpleName)
                     httpFallback != null && e is IOException -> offerHttp(httpFallback)
                     else -> error = e.message ?: e.javaClass.simpleName
                 }
@@ -209,7 +211,7 @@ fun SetupScreen(editing: Boolean, onDone: () -> Unit, onCancel: (() -> Unit)?) {
 
     fun connect() {
         if (busy || url.isBlank()) return
-        if (lostPass && pass.isEmpty() && user.isNotBlank()) { error = ctx.getString(R.string.setup_password_lost); return }
+        if (lostPass && pass.isEmpty() && user.isNotBlank()) { error = texts.getString(R.string.setup_password_lost); return }
         error = null
         val raw = url.trim().trimEnd('/')
         when {

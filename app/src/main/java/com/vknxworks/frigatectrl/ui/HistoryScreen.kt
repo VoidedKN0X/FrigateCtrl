@@ -105,6 +105,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -165,6 +166,7 @@ private const val TAILS_PER_FULL_LOAD = 9
 @Composable
 fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt: Double? = null) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     val api = App.api
     val settings = App.settings
@@ -309,22 +311,22 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     fun runClip(start: Double, end: Double, share: Boolean) {
         if (clipBusy) return
         val a = minOf(start, end); val b = maxOf(start, end)
-        if (b - a < 1) { Toast.makeText(ctx, ctx.getString(R.string.clip_move_playhead), Toast.LENGTH_SHORT).show(); return }
-        if (b - a > Clips.MAX_SECONDS) { Toast.makeText(ctx, ctx.getString(R.string.clip_too_long), Toast.LENGTH_SHORT).show(); return }
+        if (b - a < 1) { Toast.makeText(ctx, texts.getString(R.string.clip_move_playhead), Toast.LENGTH_SHORT).show(); return }
+        if (b - a > Clips.MAX_SECONDS) { Toast.makeText(ctx, texts.getString(R.string.clip_too_long), Toast.LENGTH_SHORT).show(); return }
         clipBusy = true
-        Toast.makeText(ctx, ctx.getString(R.string.clip_preparing), Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, texts.getString(R.string.clip_preparing), Toast.LENGTH_SHORT).show()
         scope.launch {
             try {
                 if (share) Clips.share(ctx, camera, a, b)
                 else {
                     val name = Clips.save(ctx, camera, a, b)
-                    Toast.makeText(ctx, ctx.getString(R.string.clip_saved, name), Toast.LENGTH_LONG).show()
+                    Toast.makeText(ctx, texts.getString(R.string.clip_saved, name), Toast.LENGTH_LONG).show()
                 }
                 clipStart = null
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Toast.makeText(ctx, ctx.getString(R.string.clip_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, texts.getString(R.string.clip_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
             } finally { clipBusy = false }
         }
     }
@@ -336,7 +338,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     var watched by remember(camera) { mutableStateOf<WatchedExport?>(null) }
     fun askExport(start: Double, end: Double) {
         val a = minOf(start, end); val b = maxOf(start, end)
-        if (b - a < 1) { Toast.makeText(ctx, ctx.getString(R.string.clip_move_playhead), Toast.LENGTH_SHORT).show(); return }
+        if (b - a < 1) { Toast.makeText(ctx, texts.getString(R.string.clip_move_playhead), Toast.LENGTH_SHORT).show(); return }
         exportRange = a to b
     }
     fun runExport(name: String, timelapse: Boolean) {
@@ -349,11 +351,11 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
                 exportRange = null
                 clipStart = null
                 if (id != null) watched = WatchedExport(id, camera, System.currentTimeMillis() / 1000.0)
-                Toast.makeText(ctx, ctx.getString(R.string.export_started), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, texts.getString(R.string.export_started), Toast.LENGTH_LONG).show()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Toast.makeText(ctx, ctx.getString(R.string.export_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, texts.getString(R.string.export_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
             } finally { exportBusy = false }
         }
     }
@@ -365,7 +367,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
         reviews = reviews.map { if (it.id in set) it.copy(reviewed = reviewed) else it }
         scope.launch {
             try { api.setReviewed(ids, reviewed) }
-            catch (e: Exception) { Toast.makeText(ctx, ctx.getString(R.string.update_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show() }
+            catch (e: Exception) { Toast.makeText(ctx, texts.getString(R.string.update_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show() }
         }
     }
 

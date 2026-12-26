@@ -95,6 +95,8 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         App.init(this)
+        // Opened anew: a sign-in Frigate refused before may be sent once more.
+        if (savedInstanceState == null) App.api.allowSignIn()
         // Follows the phone's dark / light setting (the activity restarts when it changes): transparent bars over
         // the app's own background, light icons in dark mode and dark icons in light mode, edge to edge.
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES

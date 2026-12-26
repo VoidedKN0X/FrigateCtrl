@@ -41,6 +41,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -319,16 +321,16 @@ fun PinPadScreen(
     com.vknxworks.frigatectrl.GuardedWindow(sensitive = true)
     Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-                    .padding(horizontal = 32.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(40.dp))
-                    LockBadge()
-                    Spacer(Modifier.height(28.dp))
+            // Low and wide (the phone on its side): the digits next to the dots, or they would be below the edge.
+            val low = maxHeight < 480.dp && maxWidth > maxHeight
+            val gap = if (low) 8.dp else 12.dp
+            val head: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!low) {
+                        Spacer(Modifier.height(40.dp))
+                        LockBadge()
+                        Spacer(Modifier.height(28.dp))
+                    }
                     CtrlSectionLabel(stringResource(R.string.lock_brand))
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -367,11 +369,13 @@ fun PinPadScreen(
                         }
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(32.dp))
-                    Column(Modifier.fillMaxWidth().widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            }
+            val keys: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!low) Spacer(Modifier.height(32.dp))
+                    Column(Modifier.fillMaxWidth().widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
                         listOf("123", "456", "789").forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                                 row.forEach { d ->
                                     DigitKey(d.toString(), enabled, Modifier.weight(1f)) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -380,19 +384,19 @@ fun PinPadScreen(
                                 }
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                             val keyMod = Modifier.weight(1f)
                             when {
                                 showConfirm -> ConfirmKey(confirmLabel, enabled, keyMod, onConfirm)
                                 onFingerprint != null -> FingerprintKey(enabled, keyMod, onFingerprint)
-                                else -> Spacer(keyMod.height(68.dp))
+                                else -> Spacer(keyMod.height(LocalKeyHeight.current))
                             }
                             DigitKey("0", enabled, Modifier.weight(1f)) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onDigit('0')
                             }
                             Box(
-                                Modifier.weight(1f).height(68.dp).clip(KeyShape)
+                                Modifier.weight(1f).height(LocalKeyHeight.current).clip(KeyShape)
                                     .clickable(enabled = enabled && pin.isNotEmpty(), role = Role.Button, onClick = onBackspace),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -403,8 +407,30 @@ fun PinPadScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(if (low) 4.dp else 12.dp))
                     bottom()
+                }
+            }
+            if (low) {
+                Row(
+                    Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { head(Modifier.fillMaxWidth()) }
+                    Box(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        CompositionLocalProvider(LocalKeyHeight provides 56.dp) { keys(Modifier) }
+                    }
+                }
+            } else {
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+                        .padding(horizontal = 32.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    head(Modifier)
+                    keys(Modifier)
                 }
             }
         }
@@ -432,13 +458,17 @@ internal class TallestAtWidth {
     }
 }
 
+/** How tall the keys are: lower when the phone is on its side. */
+private val LocalKeyHeight = compositionLocalOf { 68.dp }
+
 private val KeyShape = RoundedCornerShape(22.dp)
 
 @Composable
 private fun DigitKey(label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(68.dp).clip(KeyShape).background(CtrlColors.Surface)
-            .border(1.dp, CtrlColors.Outline, KeyShape)
+        // The clip comes after the background: drawn inside it, that was gone once a pressed key had been disabled and enabled again.
+        modifier.height(LocalKeyHeight.current).background(CtrlColors.Surface, KeyShape)
+            .border(1.dp, CtrlColors.Outline, KeyShape).clip(KeyShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -452,7 +482,7 @@ private fun DigitKey(label: String, enabled: Boolean, modifier: Modifier, onClic
 @Composable
 private fun FingerprintKey(enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(68.dp).clip(KeyShape).border(1.dp, CtrlColors.AccentText, KeyShape)
+        modifier.height(LocalKeyHeight.current).border(1.dp, CtrlColors.AccentText, KeyShape).clip(KeyShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -463,7 +493,7 @@ private fun FingerprintKey(enabled: Boolean, modifier: Modifier, onClick: () -> 
 @Composable
 private fun ConfirmKey(label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(68.dp).clip(KeyShape).background(if (enabled) CtrlColors.Accent else CtrlColors.Raised)
+        modifier.height(LocalKeyHeight.current).background(if (enabled) CtrlColors.Accent else CtrlColors.Raised, KeyShape).clip(KeyShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

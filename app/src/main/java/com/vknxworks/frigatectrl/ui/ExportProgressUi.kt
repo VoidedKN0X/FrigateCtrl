@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,6 +75,7 @@ data class WatchedExport(val id: String, val camera: String, val askedAtSec: Dou
 @Composable
 fun ExportWatchBar(watch: WatchedExport, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     var progress by remember(watch.id) { mutableStateOf<ExportProgress>(ExportProgress.Unknown) }
     var item by remember(watch.id) { mutableStateOf<ExportItem?>(null) }
@@ -123,12 +125,12 @@ fun ExportWatchBar(watch: WatchedExport, onDismiss: () -> Unit) {
                     scope.launch {
                         try {
                             val name = Clips.saveExport(ctx, ready) { saving = it }
-                            Toast.makeText(ctx, ctx.getString(R.string.clip_saved, name), Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, texts.getString(R.string.clip_saved, name), Toast.LENGTH_LONG).show()
                             onDismiss()
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            Toast.makeText(ctx, ctx.getString(R.string.clip_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, texts.getString(R.string.clip_failed, e.message.orEmpty()), Toast.LENGTH_LONG).show()
                         } finally { saving = null }
                     }
                 },

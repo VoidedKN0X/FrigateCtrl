@@ -4,6 +4,15 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v3.20.6 (2026-12-26)
+
+### Fixed
+- **A sign-in that Frigate refused is no longer sent again by itself.** With a password that had changed, every picture and every check sent the old one once more, and a server that blocks an address after a few tries could lock you out. Now it goes out once. After that FrigateCtrl waits until you sign in again, tap "Retry", pull the page down or open the app anew. When a session has just ended, only one sign-in goes out for everything that is loading.
+- **Alerts are also checked while your internet is down.** On a Wi-Fi without internet the check in the background waited, also when Frigate was right there at home.
+- When the app lock is turned off while the phone's secure storage is busy, the saved sign-in could stay locked with a key that was then deleted, so that you had to sign in again. Found by reading the code. Now the lock stays on and says so.
+- With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v3.20.5 (2026-12-26)
 
 Checked before this release was published, with a made-up Frigate server. On a Samsung Galaxy S9 with a build like the released one: updated from 3.20.4 with the app lock on, the PIN and the login were kept and a wrong PIN was refused; deleting an export after a short pause, at a server that closes unused connections (3.20.4: it never arrived; now: it arrived once), and one without an answer (sent once); on the PIN pages a wrong and a too easy PIN, Cancel, Back while the PIN was checked and saved, a new PIN, and the keys staying in their place; the lock off and on again with a restart after each, "Forgot PIN?", and the four main pages. On an Android emulator, with its pretend fingerprint reader: turning on fingerprint unlock (the PIN first), opening with the finger, a finger that isn't known, Cancel, the app locking while Android's question is open, another finger added on the phone (the PIN is needed again), "Forgot PIN?" with a phone screen lock, marking all events as reviewed after a short pause, the new message after a change without an answer, and the PIN pages in German and French with large text. Held sideways, the PIN keys are below the edge and have to be scrolled to, as before. Not tried: a real Frigate server, a real finger, and locking in the very moment a PIN is checked (that part was checked with unit tests).

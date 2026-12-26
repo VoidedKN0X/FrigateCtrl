@@ -69,6 +69,7 @@ import com.vknxworks.frigatectrl.data.CameraInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.vknxworks.frigatectrl.R
 import com.vknxworks.frigatectrl.ui.components.CtrlButton
 import com.vknxworks.frigatectrl.ui.components.CtrlChip
@@ -98,6 +99,7 @@ fun CamerasScreen(
     var refreshing by remember { mutableStateOf(false) }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     // Birdseye can be watched only when Frigate restreams it; profiles exist from Frigate 0.18 on.
     var birdseye by remember { mutableStateOf(App.api.birdseyeLive) }
     var profiles by remember { mutableStateOf<com.vknxworks.frigatectrl.data.ProfileState?>(null) }
@@ -119,7 +121,7 @@ fun CamerasScreen(
                 birdseye = App.api.birdseyeLive
             } catch (e: Exception) {
                 signedOut = e is com.vknxworks.frigatectrl.data.AuthException
-                error = e.message ?: ctx.getString(R.string.cameras_load_failed)
+                error = e.message ?: texts.getString(R.string.cameras_load_failed)
             }
             // Profiles are only asked for on a server that has them (Frigate 0.18 or newer); an older
             // server is never asked and never shows the chip.
@@ -153,7 +155,7 @@ fun CamerasScreen(
 
     PullToRefreshBox(
         isRefreshing = refreshing,
-        onRefresh = { refreshing = true; reload++ },
+        onRefresh = { App.api.allowSignIn(); refreshing = true; reload++ },
         modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
         val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -239,7 +241,7 @@ fun CamerasScreen(
 
             when {
                 error != null && cameras == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "err") {
-                    EmptyState(stringResource(if (signedOut) R.string.not_signed_in else R.string.cant_reach_frigate), error!!, stringResource(R.string.retry)) { reload++ }
+                    EmptyState(stringResource(if (signedOut) R.string.not_signed_in else R.string.cant_reach_frigate), error!!, stringResource(R.string.retry)) { App.api.allowSignIn(); reload++ }
                 }
                 visible == null -> item(span = { GridItemSpan(maxLineSpan) }, key = "loading") {
                     Box(Modifier.fillMaxWidth().height(320.dp), Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }

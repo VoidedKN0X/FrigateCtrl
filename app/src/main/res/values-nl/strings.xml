@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Dutch (Belgian Dutch, informal "je"). Android picks this file when the phone is set to Dutch. Keep the keys in step
      with values/strings.xml. The app name, URLs and pure format strings are left to values/strings.xml on purpose. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="group_about">Over</string>
     <string name="group_app">App</string>
     <string name="series_footer">GOOGLE-VRIJ · ZONDER TELEMETRIE · ARM64</string>
@@ -166,7 +166,7 @@
     <string name="nvr_online">NVR · ONLINE</string>
     <string name="nvr_connecting">NVR · VERBINDEN</string>
     <string name="hero_alerts_label">Waarschuwingen · laatste 24 h</string>
-    <plurals name="hero_alerts_unit">
+    <plurals name="hero_alerts_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">nieuwe waarschuwing</item>
         <item quantity="other">nieuwe waarschuwingen</item>
     </plurals>
@@ -328,7 +328,7 @@
     <string name="notif_interval">Controle op de achtergrond</string>
     <string name="notif_interval_footer">Android voert controles op de achtergrond hoogstens om de 15 minuten uit en kan ze uitstellen om batterij te sparen. Voor meteen een melding zet je hieronder ook push via ntfy aan.</string>
     <string name="every_minutes">Om de %1$d min</string>
-    <plurals name="every_hours">
+    <plurals name="every_hours" tools:ignore="ImpliedQuantity">
         <item quantity="one">Elk uur</item>
         <item quantity="other">Om de %1$d uur</item>
     </plurals>
@@ -568,6 +568,7 @@
     <string name="lock_key_lost_forgot">Een latere telefoonupdate kan de sleutel terugbrengen. Zonder die sleutel kom je alleen binnen met \"Pincode vergeten?\", dat uitlogt en wist wat FrigateCtrl op deze telefoon bewaart.</string>
     <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je server en instellingen houden.</string>
     <string name="lock_reset_keep_body">Het adres van je server, je gebruikersnaam en alle instellingen blijven op deze telefoon. Het bewaarde wachtwoord kan niet meer worden geopend, behalve als \"Waarschuwingen terwijl vergrendeld\" aan staat, dus je typt het opnieuw. Je kiest eerst een nieuwe pincode; tot dat gedaan is verandert er niets. De schermvergrendeling van je telefoon wordt nu gevraagd, zodat alleen jij dit kunt doen.</string>
+    <string name="error_login_refused">Frigate weigerde de bewaarde naam of het wachtwoord. Meld je opnieuw aan bij Jij, \"Server en login\".</string>
     <string name="error_login_lost">Deze telefoon kan het bewaarde wachtwoord niet meer openen. Verder is er niets kwijt. Typ het opnieuw bij Jij, \"Server en login\".</string>
     <string name="error_login_busy">De beveiligde opslag van de telefoon gaf geen antwoord, dus het bewaarde wachtwoord kon niet worden gelezen. Probeer het zo opnieuw.</string>
     <string name="setup_password_lost">Deze telefoon kan het bewaarde wachtwoord niet openen. Typ het opnieuw.</string>
@@ -587,4 +588,20 @@
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
     <string name="sign_in_not_deleted">De bewaarde aanmelding staat nog op deze telefoon: verwijderen lukte niet, meestal omdat de opslag vol is. Maak wat ruimte vrij, open FrigateCtrl opnieuw en meld je nog een keer af.</string>
     <string name="error_change_redirected">Niet uitgevoerd: de server stuurde deze wijziging door naar een ander adres (%1$s). Controleer het serveradres in FrigateCtrl.</string>
+    <!-- The same in Dutch. -->
+    <string name="app_name">FrigateCtrl</string>
+    <string name="source_subtitle">github.com/VoidedKN0X/FrigateCtrl</string>
+    <string name="licence_subtitle">GNU General Public License v3.0</string>
+    <string name="about_footer">FrigateCtrl %1$s · VKNXWorks</string>
+    <string name="you_frigate_version">Frigate %1$s</string>
+    <string name="error_http">HTTP %1$d</string>
+    <string name="health_gpu">%1$s GPU</string>
+    <string name="list_separator">" · "</string>
+    <string name="storage_with_rate">%1$s · %2$s/h</string>
+    <string name="event_time_duration">%1$s · %2$s</string>
+    <string name="nt_title_alert">%1$s · %2$s</string>
+    <string name="nt_title_detection">%1$s · %2$s</string>
+    <string name="export_range">%1$s · %2$s → %3$s · %4$d:%5$02d</string>
+    <string name="explore_score">%1$d%%</string>
+    <string name="backup_change_line">• %1$s: %2$s → %3$s</string>
 </resources>

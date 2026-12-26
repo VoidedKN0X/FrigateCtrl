@@ -103,6 +103,8 @@ object AlertNotifier {
     }
 
     /** Posts one notification for [r], with its snapshot when the server has one. */
+    // Asked in canPost; taken away meanwhile, Android throws and that is caught.
+    @android.annotation.SuppressLint("MissingPermission")
     suspend fun post(context: Context, r: ReviewItem, settings: NotifySettings, test: Boolean = false, picture: Bitmap? = null) {
         if (!canPost(context)) return
         val channel = if (r.isAlert) CH_ALERTS else CH_DETECTIONS
@@ -170,6 +172,7 @@ object AlertNotifier {
     }
 
     /** Groups several alerts into one stack in the shade. */
+    @android.annotation.SuppressLint("MissingPermission")
     private fun postSummary(context: Context, settings: NotifySettings) {
         val n = NotificationCompat.Builder(context, CH_DETECTIONS)
             .setSmallIcon(R.drawable.ic_notification)

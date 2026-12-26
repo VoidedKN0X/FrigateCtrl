@@ -131,6 +131,11 @@ class FrigateApi(private val prefs: Prefs) {
             }
         }, "token-read").start()
     }
+    private val again = Relogin({ prefs.loginRefused }, { prefs.loginRefused = it })
+
+    /** You asked for it (Retry, or the app was opened anew): a sign-in that was refused may be sent once more. */
+    fun allowSignIn() = again.allow()
+
     @Volatile private var baseHttpUrl: HttpUrl? = baseUrl.toHttpUrlOrNull()
 
     private data class ClientKey(val base: String, val pin: String, val httpOk: Boolean, val publicHttp: Boolean)
@@ -237,7 +242,7 @@ class FrigateApi(private val prefs: Prefs) {
                 .addInterceptor(serverInterceptor(baseHttp, httpOk, publicHttp, { tok }, { tok = it }, null))
                 .build()
             if (user.isNotBlank()) {
-                tok = doLogin(client, base, user, pass)
+                tok = try { doLogin(client, base, user, pass) } catch (e: LoginRefusedException) { throw AuthException(e.message.orEmpty()) }
             }
             // Verify we can actually read the config with this token.
             client.newCall(Request.Builder().url("$base/api/config").build()).execute().use { r ->
@@ -259,12 +264,17 @@ class FrigateApi(private val prefs: Prefs) {
         val saved = if (prefs.username.isBlank()) null else prefs.readPassword()
         return App.str(
             when {
+                again.refused -> R.string.error_login_refused
                 saved !is Secret.Unreadable -> R.string.error_session_expired
                 saved.busy -> R.string.error_login_busy
                 else -> R.string.error_login_lost
             }
         )
     }
+
+    /** A refused sign-in and a changed pinned certificate get a clear explanation instead of a network or TLS error. */
+    private fun explained(e: IOException): Exception =
+        if (e is LoginRefusedException) AuthException(e.message.orEmpty()) else Tls.pinMismatchMessage(e)?.let { Exception(it, e) } ?: e
 
     private fun doLogin(client: OkHttpClient, base: String, user: String, pass: String): String {
         val json = JSONObject().put("user", user).put("password", pass).toString()
@@ -273,7 +283,10 @@ class FrigateApi(private val prefs: Prefs) {
             .post(json.toRequestBody("application/json".toMediaType()))
             .build()
         client.newCall(req).execute().use { r ->
-            if (r.code == 401 || r.code == 400 || r.code == 403) throw AuthException(App.str(R.string.error_wrong_login))
+            if (r.code == 401 || r.code == 400 || r.code == 403) {
+                if (isLoginRefusal(r.code, runCatching { r.peekBody(4096).string() }.getOrDefault(""))) throw LoginRefusedException(App.str(R.string.error_wrong_login))
+                throw AuthException(App.str(R.string.error_wrong_login))
+            }
             if (!r.isSuccessful) throw Exception(App.str(R.string.error_login_http, r.code))
             return extractToken(r) ?: ""
         }
@@ -345,9 +358,13 @@ class FrigateApi(private val prefs: Prefs) {
         }
 
         val original = chain.request()
+        val signedIn = relogin != null && sameOrigin(original.url, base)
+        // The session has ended and Frigate refused the saved sign-in: asking more only brings more refusals.
+        if (signedIn && again.refused) throw LoginRefusedException(App.str(R.string.error_login_refused))
+        val used = token()
         var resp = sendFollowing(original)
-        if (relogin != null && resp.code == 401 && sameOrigin(original.url, base)) {
-            val fresh = try { relogin() } catch (e: Exception) { null }
+        if (signedIn && resp.code == 401) {
+            val fresh = again.token(used, token, relogin!!)
             if (fresh != null) {
                 resp.close()
                 onToken(fresh)
@@ -404,7 +421,7 @@ class FrigateApi(private val prefs: Prefs) {
             }
         } catch (e: IOException) {
             // A changed pinned certificate gets a clear explanation instead of a TLS error string.
-            throw Tls.pinMismatchMessage(e)?.let { Exception(it, e) } ?: e
+            throw explained(e)
         }
     }
 
@@ -802,7 +819,7 @@ class FrigateApi(private val prefs: Prefs) {
                 }
             }
         } catch (e: IOException) {
-            throw Tls.pinMismatchMessage(e)?.let { Exception(it, e) } ?: e
+            throw explained(e)
         } ?: return@withContext
         // The first form isn't on this server (or the export is gone): the other form says which.
         try { call(order[1]) } catch (e: AuthException) { throw e } catch (e: NoAnswerException) { throw e } catch (_: Exception) { throw Exception(first) }
@@ -821,7 +838,7 @@ class FrigateApi(private val prefs: Prefs) {
             r.body?.string().orEmpty()
         }
     } catch (e: IOException) {
-        throw Tls.pinMismatchMessage(e)?.let { Exception(it, e) } ?: e
+        throw explained(e)
     }
 
     private fun serverMessage(r: Response): String {

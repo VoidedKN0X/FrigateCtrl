@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">FrigateCtrl</string>
     <string name="group_about">About</string>
     <string name="group_app">App</string>
@@ -170,7 +170,7 @@
     <string name="nvr_online">NVR · ONLINE</string>
     <string name="nvr_connecting">NVR · CONNECTING</string>
     <string name="hero_alerts_label">Alerts · last 24 h</string>
-    <plurals name="hero_alerts_unit">
+    <plurals name="hero_alerts_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">new alert</item>
         <item quantity="other">new alerts</item>
     </plurals>
@@ -340,7 +340,7 @@
     <string name="notif_interval">Background check</string>
     <string name="notif_interval_footer">Android runs background checks at most every 15 minutes and can delay them to save battery. For instant alerts, also turn on push through ntfy below.</string>
     <string name="every_minutes">Every %1$d min</string>
-    <plurals name="every_hours">
+    <plurals name="every_hours" tools:ignore="ImpliedQuantity">
         <item quantity="one">Every hour</item>
         <item quantity="other">Every %1$d hours</item>
     </plurals>
@@ -585,6 +585,7 @@
     <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\", which logs out and erases what FrigateCtrl keeps on this phone.</string>
     <string name="lock_key_lost_reset">You can reset the lock and keep your server and settings.</string>
     <string name="lock_reset_keep_body">Your server\'s address, your username and all settings stay on this phone. The saved password can\'t be opened any more, unless \"Alerts while locked\" is on, so you type it again. You choose a new PIN first; until that\'s done nothing changes. Your phone\'s screen lock is asked for now, so only you can reset it.</string>
+    <string name="error_login_refused">Frigate refused the saved name or password. Sign in again under You, \"Server &amp; login\".</string>
     <string name="error_login_lost">This phone can\'t open the saved password any more. Nothing else was lost. Type it again under You, \"Server &amp; login\".</string>
     <string name="error_login_busy">The phone\'s secure storage didn\'t answer, so the saved password couldn\'t be read. Try again in a moment.</string>
     <string name="setup_password_lost">This phone can\'t open the saved password. Type it again.</string>

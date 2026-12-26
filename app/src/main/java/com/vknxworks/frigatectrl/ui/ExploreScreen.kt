@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +91,7 @@ private fun prettyLabel(text: String) = text.replace('_', ' ').replaceFirstChar 
 @Composable
 fun ExploreScreen(onYou: () -> Unit, onOpenAt: (camera: String, time: Double) -> Unit, onFaces: () -> Unit = {}, bottomPadding: Dp = 0.dp) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     var cameras by remember { mutableStateOf<List<String>>(emptyList()) }
     var labels by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -134,7 +136,7 @@ fun ExploreScreen(onYou: () -> Unit, onOpenAt: (camera: String, time: Double) ->
             more = page.size >= ExploreRequests.PAGE && (query.isBlank() || !semantic)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            error = e.message ?: ctx.getString(R.string.explore_load_failed)
+            error = e.message ?: texts.getString(R.string.explore_load_failed)
             if (items == null) items = emptyList()
         }
         refreshing = false
@@ -143,7 +145,7 @@ fun ExploreScreen(onYou: () -> Unit, onOpenAt: (camera: String, time: Double) ->
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     PullToRefreshBox(
         isRefreshing = refreshing,
-        onRefresh = { refreshing = true; reload++ },
+        onRefresh = { App.api.allowSignIn(); refreshing = true; reload++ },
         modifier = Modifier.fillMaxSize().pulseBackground(),
     ) {
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -227,7 +229,7 @@ fun ExploreScreen(onYou: () -> Unit, onOpenAt: (camera: String, time: Double) ->
                 error != null && list.isEmpty() -> item(key = "error") {
                     Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(error.orEmpty(), color = CtrlColors.Muted)
-                        CtrlButton(stringResource(R.string.retry), { reload++ }, Modifier.fillMaxWidth())
+                        CtrlButton(stringResource(R.string.retry), { App.api.allowSignIn(); reload++ }, Modifier.fillMaxWidth())
                     }
                 }
                 list.isEmpty() -> item(key = "empty") {

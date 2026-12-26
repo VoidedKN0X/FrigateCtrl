@@ -1,6 +1,9 @@
 package com.vknxworks.frigatectrl.notify
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -22,6 +25,8 @@ import java.util.concurrent.TimeUnit
 class AlertWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         App.init(applicationContext)
+        // A Wi-Fi that wants you to sign in on its own page first: only that page would answer. Nothing is asked there.
+        if (behindSignInPage(applicationContext)) return if (inputData.getBoolean(KEY_ONCE, false) && runAttemptCount < 3) Result.retry() else Result.success()
         var hint = inputData.getString(KEY_HINT)
         var outcome: AlertCheck.Outcome
         var rounds = 0
@@ -48,7 +53,14 @@ class AlertWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         private const val KEY_HINT = "hint"
         private const val KEY_ONCE = "once"
 
-        private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        // Also a Wi-Fi without internet: Frigate is often at home. NetworkType.CONNECTED alone waits until Android has reached the internet.
+        private val online = Constraints.Builder().setRequiredNetworkRequest(
+            NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(),
+            NetworkType.CONNECTED,
+        ).build()
+
+        private fun behindSignInPage(context: Context): Boolean = context.getSystemService(ConnectivityManager::class.java)
+            ?.run { getNetworkCapabilities(activeNetwork) }?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
 
         /** Starts, changes or stops the periodic check to match the settings. */
         fun schedule(context: Context) {

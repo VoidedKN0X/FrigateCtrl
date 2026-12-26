@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,6 +109,7 @@ object ExportPlayer {
 @Composable
 fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     var exports by remember { mutableStateOf<List<ExportItem>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -131,7 +133,7 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: ctx.getString(R.string.exports_load_failed)
+                error = e.message ?: texts.getString(R.string.exports_load_failed)
             }
             // Quick refreshes while Frigate is still writing an export, so it turns ready by itself.
             delay(if (exports.orEmpty().any { it.inProgress }) 3_000 else 30_000)
@@ -142,15 +144,15 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
         if (busyId != null) return
         busyId = e.id
         busyProgress = null
-        Toast.makeText(ctx, ctx.getString(R.string.clip_preparing), Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, texts.getString(R.string.clip_preparing), Toast.LENGTH_SHORT).show()
         scope.launch {
             try {
                 if (share) Clips.shareExport(ctx, e) { busyProgress = it }
-                else Toast.makeText(ctx, ctx.getString(R.string.clip_saved, Clips.saveExport(ctx, e) { busyProgress = it }), Toast.LENGTH_LONG).show()
+                else Toast.makeText(ctx, texts.getString(R.string.clip_saved, Clips.saveExport(ctx, e) { busyProgress = it }), Toast.LENGTH_LONG).show()
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: Exception) {
-                Toast.makeText(ctx, ctx.getString(R.string.clip_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, texts.getString(R.string.clip_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
             } finally { busyId = null; busyProgress = null }
         }
     }
@@ -249,7 +251,7 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
                             renaming = null
                             reload++
                         } catch (ex: Exception) {
-                            Toast.makeText(ctx, ctx.getString(R.string.update_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, texts.getString(R.string.update_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
                         } finally { saving = false }
                     }
                 }, enabled = name.isNotBlank() && !saving) { Text(stringResource(R.string.export_save_name), color = CtrlColors.AccentText) }
@@ -274,7 +276,7 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
                             exports = exports?.filter { it.id != e.id }
                             reload++
                         } catch (ex: Exception) {
-                            Toast.makeText(ctx, ctx.getString(R.string.update_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, texts.getString(R.string.update_failed, ex.message.orEmpty()), Toast.LENGTH_LONG).show()
                         }
                     }
                 }) { Text(stringResource(R.string.export_delete), color = CtrlColors.Error) }

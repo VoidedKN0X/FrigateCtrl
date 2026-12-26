@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material3.Switch
 import androidx.compose.material3.ModalBottomSheet
@@ -164,6 +165,7 @@ private fun LiveScreen(
     val api = App.api
     val settings = App.settings
     val context = LocalContext.current
+    val texts = LocalResources.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val streams = info?.streams.orEmpty()
@@ -234,7 +236,7 @@ private fun LiveScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { talk?.stop() }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) talk?.start()
-        else Toast.makeText(context, context.getString(R.string.talk_mic_needed), Toast.LENGTH_SHORT).show()
+        else Toast.makeText(context, texts.getString(R.string.talk_mic_needed), Toast.LENGTH_SHORT).show()
     }
     val toggleTalk: () -> Unit = {
         when (talk?.state) {
@@ -247,7 +249,7 @@ private fun LiveScreen(
         }
     }
     LaunchedEffect(talk?.error) {
-        talk?.error?.let { Toast.makeText(context, context.getString(R.string.talk_error, it), Toast.LENGTH_LONG).show() }
+        talk?.error?.let { Toast.makeText(context, texts.getString(R.string.talk_error, it), Toast.LENGTH_LONG).show() }
     }
 
     // ---- picture-in-picture ----

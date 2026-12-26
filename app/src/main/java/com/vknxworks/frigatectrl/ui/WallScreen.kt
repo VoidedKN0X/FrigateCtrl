@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,7 @@ internal fun wallStream(cam: CameraInfo): String {
 @Composable
 fun WallScreen(birdseye: Boolean, group: String?, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     var cameras by remember { mutableStateOf<List<CameraInfo>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(group, birdseye) {
@@ -86,7 +88,7 @@ fun WallScreen(birdseye: Boolean, group: String?, onOpen: (String) -> Unit, onBa
             val inGroup = App.api.groups.firstOrNull { it.name == group }?.cameras
             cameras = all.filter { it.enabled && (inGroup == null || it.name in inGroup) }
         } catch (e: Exception) {
-            error = e.message ?: ctx.getString(R.string.cameras_load_failed)
+            error = e.message ?: texts.getString(R.string.cameras_load_failed)
         }
     }
     KeepScreenOn(App.settings.keepScreenOn)

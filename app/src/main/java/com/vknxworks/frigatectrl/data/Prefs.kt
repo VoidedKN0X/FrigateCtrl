@@ -42,8 +42,13 @@ class Prefs(context: Context, private val vault: LockVault) {
     fun saveLogin(password: String, token: String) {
         val p = texts.write(password, sealing)
         val t = texts.write(token, sealing)
-        check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).commit()) { "not saved" }
+        check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).remove(REFUSED).commit()) { "not saved" }
     }
+
+    /** Frigate refused the saved sign-in: it isn't sent again by itself (see [Relogin]). Ends with a new sign-in. */
+    var loginRefused: Boolean
+        get() = sp.getBoolean(REFUSED, false)
+        set(v) = sp.edit().putBoolean(REFUSED, v).apply()
 
     /** A newer token for the same sign-in. While locked nothing is saved (the old one stays). */
     @Synchronized
@@ -163,6 +168,7 @@ class Prefs(context: Context, private val vault: LockVault) {
         const val HTTP_RULE = "http_rule_v1"
         const val PASSWORD = "password"
         const val TOKEN = "token"
+        const val REFUSED = "login_refused"
         const val ALERTS = "alerts_while_locked"
     }
 }

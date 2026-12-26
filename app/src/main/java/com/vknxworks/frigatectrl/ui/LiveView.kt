@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,6 +71,7 @@ fun LiveView(
     showNotes: Boolean = true,
 ) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     var attempt by remember(camera, streamName) { mutableIntStateOf(0) }
     var mode by remember(camera, streamName, attempt) { mutableIntStateOf(0) } // 0 video, 1 snapshots
     var notes by remember(camera, streamName, attempt) { mutableStateOf(listOf<String>()) }
@@ -92,7 +94,7 @@ fun LiveView(
 
     DisposableEffect(player) {
         if (player == null) return@DisposableEffect onDispose {}
-        val label = ctx.getString(R.string.video)
+        val label = texts.getString(R.string.video)
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() { rendered = true }
             override fun onPlaybackStateChanged(state: Int) {
@@ -152,7 +154,7 @@ fun LiveView(
         if (player == null) return@LaunchedEffect
         delay(15_000)
         if (!rendered) {
-            notes = notes + ctx.getString(R.string.video_no_frames)
+            notes = notes + texts.getString(R.string.video_no_frames)
             mode++
         }
     }

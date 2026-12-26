@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -83,6 +84,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun FacesScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     var library by remember { mutableStateOf<FaceLibrary?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -104,7 +106,7 @@ fun FacesScreen(onBack: () -> Unit) {
             if (loadFailed) { error = null; loadFailed = false }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            error = e.message ?: ctx.getString(R.string.faces_load_failed)
+            error = e.message ?: texts.getString(R.string.faces_load_failed)
             loadFailed = true
         }
     }
@@ -122,7 +124,7 @@ fun FacesScreen(onBack: () -> Unit) {
                 error = null
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                error = if (e is AuthException) e.message else ctx.getString(R.string.faces_change_failed, e.message ?: "")
+                error = if (e is AuthException) e.message else texts.getString(R.string.faces_change_failed, e.message ?: "")
             }
             busy = false
             reload++
@@ -162,7 +164,7 @@ fun FacesScreen(onBack: () -> Unit) {
         }
         when {
             lib == null && problem == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.Accent) }
-            lib == null -> TextButton({ error = null; reload++ }, Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.retry)) }
+            lib == null -> TextButton({ App.api.allowSignIn(); error = null; reload++ }, Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.retry)) }
             open != null -> FaceGrid(
                 files = open.images,
                 folder = open.name,

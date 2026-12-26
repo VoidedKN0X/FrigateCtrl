@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German (du). Frigate's own names (Birdseye, go2rtc, NVR, PTZ), units, ntfy and the app name stay as they are. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">FrigateCtrl</string>
     <string name="group_about">Info</string>
     <string name="group_app">App</string>
@@ -171,7 +171,7 @@
     <string name="nvr_online">NVR · ONLINE</string>
     <string name="nvr_connecting">NVR · VERBINDE</string>
     <string name="hero_alerts_label">Alarme · letzte 24 h</string>
-    <plurals name="hero_alerts_unit">
+    <plurals name="hero_alerts_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">neuer Alarm</item>
         <item quantity="other">neue Alarme</item>
     </plurals>
@@ -339,7 +339,7 @@
     <string name="notif_interval">Hintergrundprüfung</string>
     <string name="notif_interval_footer">Android führt Hintergrundprüfungen höchstens alle 15 Minuten aus und kann sie verzögern, um Akku zu sparen. Für sofortige Alarme schalte unten auch Push über ntfy ein.</string>
     <string name="every_minutes">Alle %1$d min</string>
-    <plurals name="every_hours">
+    <plurals name="every_hours" tools:ignore="ImpliedQuantity">
         <item quantity="one">Jede Stunde</item>
         <item quantity="other">Alle %1$d Stunden</item>
     </plurals>
@@ -584,6 +584,7 @@
     <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit \"PIN vergessen?\" hinein; das meldet dich ab und löscht, was FrigateCtrl auf diesem Telefon speichert.</string>
     <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und Server und Einstellungen behalten.</string>
     <string name="lock_reset_keep_body">Die Adresse deines Servers, dein Benutzername und alle Einstellungen bleiben auf diesem Telefon. Das gespeicherte Passwort lässt sich nicht mehr öffnen, außer wenn \"Alarme im gesperrten Zustand\" eingeschaltet ist; du gibst es also neu ein. Zuerst wählst du eine neue PIN; bis dahin ändert sich nichts. Jetzt wird die Bildschirmsperre deines Telefons abgefragt, damit nur du das tun kannst.</string>
+    <string name="error_login_refused">Frigate hat den gespeicherten Namen oder das Passwort abgelehnt. Melde dich unter Du, \"Server und Anmeldung\", neu an.</string>
     <string name="error_login_lost">Dieses Telefon kann das gespeicherte Passwort nicht mehr öffnen. Sonst ging nichts verloren. Gib es unter Du, \"Server und Anmeldung\", neu ein.</string>
     <string name="error_login_busy">Der sichere Speicher des Telefons hat nicht geantwortet, daher konnte das gespeicherte Passwort nicht gelesen werden. Versuche es gleich noch einmal.</string>
     <string name="setup_password_lost">Dieses Telefon kann das gespeicherte Passwort nicht öffnen. Gib es neu ein.</string>

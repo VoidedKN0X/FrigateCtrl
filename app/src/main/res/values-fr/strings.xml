@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French (vous). Frigate's own names (Birdseye, go2rtc, NVR, PTZ), units, ntfy and the app name stay as they are. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">FrigateCtrl</string>
     <string name="group_about">À propos</string>
     <string name="group_app">Application</string>
@@ -171,7 +171,7 @@
     <string name="nvr_online">NVR · EN LIGNE</string>
     <string name="nvr_connecting">NVR · CONNEXION</string>
     <string name="hero_alerts_label">Alertes · dernières 24 h</string>
-    <plurals name="hero_alerts_unit">
+    <plurals name="hero_alerts_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">nouvelle alerte</item>
         <item quantity="other">nouvelles alertes</item>
     </plurals>
@@ -339,7 +339,7 @@
     <string name="notif_interval">Vérification en arrière-plan</string>
     <string name="notif_interval_footer">Android exécute les vérifications en arrière-plan au plus toutes les 15 minutes et peut les retarder pour économiser la batterie. Pour des alertes instantanées, activez aussi le push via ntfy ci-dessous.</string>
     <string name="every_minutes">Toutes les %1$d min</string>
-    <plurals name="every_hours">
+    <plurals name="every_hours" tools:ignore="ImpliedQuantity">
         <item quantity="one">Toutes les heures</item>
         <item quantity="other">Toutes les %1$d heures</item>
     </plurals>
@@ -584,6 +584,7 @@
     <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut rétablir la clé. Sans elle, le seul moyen d\'entrer est « Code PIN oublié ? », qui vous déconnecte et efface ce que FrigateCtrl garde sur ce téléphone.</string>
     <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrouillage et garder votre serveur et vos réglages.</string>
     <string name="lock_reset_keep_body">L\'adresse de votre serveur, votre nom d\'utilisateur et tous les réglages restent sur ce téléphone. Le mot de passe enregistré ne peut plus être ouvert, sauf si « Alertes en mode verrouillé » est activé ; vous le saisirez donc à nouveau. Vous choisissez d\'abord un nouveau code PIN ; d\'ici là, rien ne change. Le verrouillage d\'écran de votre téléphone est demandé maintenant, pour que vous seul puissiez le faire.</string>
+    <string name="error_login_refused">Frigate a refusé le nom ou le mot de passe enregistré. Reconnectez-vous sous Vous, « Serveur et connexion ».</string>
     <string name="error_login_lost">Ce téléphone ne peut plus ouvrir le mot de passe enregistré. Rien d\'autre n\'est perdu. Saisissez-le à nouveau sous Vous, « Serveur et connexion ».</string>
     <string name="error_login_busy">Le stockage sécurisé du téléphone n\'a pas répondu, le mot de passe enregistré n\'a donc pas pu être lu. Réessayez dans un instant.</string>
     <string name="setup_password_lost">Ce téléphone ne peut pas ouvrir le mot de passe enregistré. Saisissez-le à nouveau.</string>

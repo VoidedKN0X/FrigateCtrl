@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -64,6 +65,7 @@ fun HealthScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
     var storage by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val ctx = LocalContext.current
+    val texts = LocalResources.current
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
@@ -75,7 +77,7 @@ fun HealthScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
                 if (n++ % 6 == 0) storage = App.api.recordingStorage() // slower to compute; every 30 s
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
-            } catch (e: Exception) { error = e.message ?: ctx.getString(R.string.stats_load_failed) }
+            } catch (e: Exception) { error = e.message ?: texts.getString(R.string.stats_load_failed) }
             delay(5000)
         }
     }
