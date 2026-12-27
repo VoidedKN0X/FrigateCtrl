@@ -90,13 +90,20 @@ import com.vknxworks.frigatectrl.ui.ExportPlayerScreen
 import com.vknxworks.frigatectrl.ui.ExportsScreen
 import com.vknxworks.frigatectrl.ui.NotificationsScreen
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 // FragmentActivity (a ComponentActivity) is required by the fingerprint prompt.
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         App.init(this)
         // Opened anew: a sign-in Frigate refused before may be sent once more.
-        if (savedInstanceState == null) App.api.allowSignIn()
+        if (savedInstanceState == null || !openedBefore) App.api.allowSignIn()
+        openedBefore = true
         // Follows the phone's dark / light setting (the activity restarts when it changes): transparent bars over
         // the app's own background, light icons in dark mode and dark icons in light mode, edge to edge.
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
