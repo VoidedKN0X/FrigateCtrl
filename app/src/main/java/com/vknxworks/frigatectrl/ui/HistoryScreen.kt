@@ -94,7 +94,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -765,12 +767,23 @@ private fun EventsList(
     }
     LazyColumn(Modifier.fillMaxWidth().height(540.dp)) {
         items(shown, key = { it.id }) { r ->
+            // Asked many times during one swipe, and the state keeps the first of these functions: so the row as it is now,
+            // and one change per swipe, until the row is back in its place.
+            val shownNow by rememberUpdatedState(r)
+            val change by rememberUpdatedState(onReviewed)
+            val done = remember { booleanArrayOf(false) }
             val dismiss = rememberSwipeToDismissBoxState(
                 confirmValueChange = { v ->
-                    if (v == SwipeToDismissBoxValue.StartToEnd) onReviewed(r, !r.reviewed)
+                    if (v == SwipeToDismissBoxValue.StartToEnd && !done[0]) {
+                        done[0] = true
+                        change(shownNow, !shownNow.reviewed)
+                    }
                     false // snap back; the row just changes style
                 },
             )
+            LaunchedEffect(dismiss) {
+                snapshotFlow { runCatching { dismiss.requireOffset() }.getOrDefault(0f) }.collect { if (it == 0f) done[0] = false }
+            }
             SwipeToDismissBox(
                 state = dismiss,
                 enableDismissFromEndToStart = false,
