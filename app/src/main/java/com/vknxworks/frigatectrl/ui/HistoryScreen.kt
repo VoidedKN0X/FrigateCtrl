@@ -121,6 +121,7 @@ import com.vknxworks.frigatectrl.data.CameraInfo
 import com.vknxworks.frigatectrl.data.RecordingSegment
 import com.vknxworks.frigatectrl.data.RecordingTail
 import com.vknxworks.frigatectrl.data.ReviewItem
+import com.vknxworks.frigatectrl.data.ReviewedBack
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -364,10 +365,21 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     fun markReviewed(ids: List<String>, reviewed: Boolean) {
         if (ids.isEmpty()) return
         val set = ids.toSet()
+        val before = reviews.filter { it.id in set }
         reviews = reviews.map { if (it.id in set) it.copy(reviewed = reviewed) else it }
         scope.launch {
             try { api.setReviewed(ids, reviewed) }
-            catch (e: Exception) { Toast.makeText(ctx, texts.getString(R.string.update_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) {
+                Toast.makeText(ctx, texts.getString(R.string.update_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
+                if (before.isEmpty()) return@launch
+                reviews = ReviewedBack.undo(reviews, before, reviewed)
+                // Without an answer, or refused halfway, Frigate may have changed some all the same.
+                val real = try { api.reviews(camera, before.minOf { it.start } - 1, before.maxOf { it.start } + 1) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { return@launch }
+                reviews = ReviewedBack.asServer(reviews, before, real)
+            }
         }
     }
 
