@@ -356,8 +356,10 @@ private fun SettingsBackupSection() {
         if (uri == null) return@rememberLauncherForActivityResult
         val ok = runCatching {
             val text = com.vknxworks.frigatectrl.data.SettingsBackup.toJson(currentSettings())
-            ctx.contentResolver.openOutputStream(uri, "w")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+            com.vknxworks.frigatectrl.data.ChosenFile.write(ctx.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
         }.isSuccess
+        // Nothing got as far as the file: a new one is still empty then.
+        if (!ok) com.vknxworks.frigatectrl.data.ChosenFile.deleteIfEmpty(ctx.contentResolver, uri)
         toast(if (ok) R.string.backup_exported else R.string.backup_export_failed)
     }
     val importer = androidx.activity.compose.rememberLauncherForActivityResult(

@@ -4,7 +4,7 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v3.20.6 (2026-12-26)
+## v3.20.6 (2026-12-27)
 
 ### Fixed
 - **A sign-in that Frigate refused is no longer sent again by itself.** With a password that had changed, every picture and every check sent the old one once more, and a server that blocks an address after a few tries could lock you out. Now it goes out once. After that FrigateCtrl waits until you sign in again, tap "Retry", pull the page down or open the app anew. When a session has just ended, only one sign-in goes out for everything that is loading. If that happens in the background, a notification says that alerts have stopped.
