@@ -261,7 +261,7 @@ fun YouScreen(onBack: () -> Unit, onSettings: () -> Unit, onServer: () -> Unit, 
             onDismissRequest = { confirmLogout = false },
             icon = { Icon(Icons.AutoMirrored.Outlined.Logout, null) },
             title = { Text(stringResource(R.string.log_out_title)) },
-            text = { Text(stringResource(R.string.log_out_body)) },
+            text = { Text(stringResource(R.string.log_out_body), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton({ confirmLogout = false; onLogout() }) { Text(stringResource(R.string.log_out), color = CtrlColors.Error) } },
             dismissButton = { TextButton({ confirmLogout = false }) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
         )

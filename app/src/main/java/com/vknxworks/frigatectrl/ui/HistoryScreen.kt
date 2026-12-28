@@ -956,7 +956,7 @@ private fun ExportDialog(
         icon = { Icon(Icons.Outlined.CloudUpload, null) },
         title = { Text(stringResource(R.string.export_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.export_intro))
                 Text(
                     stringResource(

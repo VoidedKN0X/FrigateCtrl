@@ -199,7 +199,7 @@ fun FacesScreen(onBack: () -> Unit) {
             onDismissRequest = { deletingPerson = null },
             icon = { Icon(Icons.Outlined.Delete, null) },
             title = { Text(stringResource(R.string.faces_delete_person_title, name)) },
-            text = { Text(pluralStringResource(R.plurals.faces_delete_person_body, files.size, files.size)) },
+            text = { Text(pluralStringResource(R.plurals.faces_delete_person_body, files.size, files.size), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton({
                     deletingPerson = null

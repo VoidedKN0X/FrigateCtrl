@@ -1,5 +1,7 @@
 package com.vknxworks.frigatectrl.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +71,7 @@ fun CertTrustDialog(cert: CertInfo, changed: Boolean, intro: String? = null, onT
         icon = { Icon(Icons.Outlined.VerifiedUser, null) },
         title = { Text(stringResource(if (changed) R.string.cert_changed_title else R.string.cert_trust_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 intro?.let { Text(it) }
                 if (changed) Text(
                     stringResource(R.string.cert_changed_body, cert.host),
@@ -104,7 +106,7 @@ fun HttpWarningDialog(host: String, intro: String? = null, onConfirm: () -> Unit
         icon = { Icon(Icons.Outlined.NoEncryption, null, tint = MaterialTheme.colorScheme.error) },
         title = { Text(stringResource(R.string.http_warning_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 intro?.let { Text(it) }
                 Text(stringResource(R.string.http_warning_body, host))
             }
@@ -129,7 +131,7 @@ fun PublicHttpWarning() {
         onDismissRequest = { seen = true },
         icon = { Icon(Icons.Outlined.NoEncryption, null, tint = MaterialTheme.colorScheme.error) },
         title = { Text(stringResource(R.string.http_public_title)) },
-        text = { Text(stringResource(R.string.http_public_body, h)) },
+        text = { Text(stringResource(R.string.http_public_body, h), modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton({ seen = true }) { Text(stringResource(R.string.http_public_ok), color = CtrlColors.Text) } },
     )
 }
@@ -217,7 +219,7 @@ private fun CertPinCheck(host: String, onDone: () -> Unit, onServerSettings: () 
                 onDismissRequest = onServerSettings,
                 icon = { Icon(Icons.Outlined.VerifiedUser, null) },
                 title = { Text(stringResource(R.string.cert_check_failed_title)) },
-                text = { Text(stringResource(R.string.cert_check_failed_body, host, err)) },
+                text = { Text(stringResource(R.string.cert_check_failed_body, host, err), modifier = Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = { TextButton({ attempt++ }) { Text(stringResource(R.string.retry), color = CtrlColors.AccentText) } },
                 dismissButton = { TextButton(onServerSettings) { Text(stringResource(R.string.server_settings), color = CtrlColors.Text) } },
             )

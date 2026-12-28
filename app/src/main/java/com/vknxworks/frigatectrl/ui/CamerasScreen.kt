@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -290,7 +291,7 @@ private fun ProfilePicker(
         com.vknxworks.frigatectrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { if (!busy) confirm = null },
             title = { Text(stringResource(R.string.profile_confirm_title, label)) },
-            text = { Text(stringResource(if (name == null) R.string.profile_confirm_none else R.string.profile_confirm_body)) },
+            text = { Text(stringResource(if (name == null) R.string.profile_confirm_none else R.string.profile_confirm_body), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 androidx.compose.material3.TextButton(
                     {

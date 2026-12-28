@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -266,7 +267,7 @@ fun ExportsScreen(onYou: () -> Unit, bottomPadding: Dp = 0.dp) {
             onDismissRequest = { deleting = null },
             icon = { Icon(Icons.Outlined.Delete, null) },
             title = { Text(stringResource(R.string.export_delete_title)) },
-            text = { Text(stringResource(R.string.export_delete_body, e.name.ifBlank { e.id })) },
+            text = { Text(stringResource(R.string.export_delete_body, e.name.ifBlank { e.id }), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton({
                     deleting = null

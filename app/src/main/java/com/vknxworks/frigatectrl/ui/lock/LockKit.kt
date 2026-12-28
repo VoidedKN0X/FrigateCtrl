@@ -139,7 +139,7 @@ fun ForgotPinDialog(body: String, confirm: String, onDismiss: () -> Unit, onConf
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.lock_forgot_title)) },
-        text = { Text(body) },
+        text = { Text(body, modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirm, color = CtrlColors.Error) }
         },
