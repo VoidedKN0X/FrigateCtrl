@@ -4,7 +4,9 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v3.20.6 (2026-12-27)
+## v3.20.6 (2026-12-29)
+
+Checked before this release was published, with test builds shrunk like the released one and a made-up Frigate server; no crash was logged. **On a Samsung Galaxy S9:** updated from 3.20.5 with the app lock on, where the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused; the PIN page on its side in German with large text. Events were marked as reviewed and back: each swipe went out once, also a second one on the same event, and with the "Unreviewed" filter the event left the list. When Frigate refused the change or didn't answer, the event went back to what Frigate had. A camera with a moving test picture went on playing when the phone changed between light and dark, also in the small window, and the day chosen in the calendar and the question about logging out stayed. **On an Android emulator:** the same change was tried in 3.20.5 beside it, where the camera connected anew and the open question, the calendar, the chosen day and typed text were lost; now they stay. With a password that Frigate refused, one sign-in went out and nothing more until "Retry"; in the background, one check sent it, the next three sent nothing, and the notification about it came once and went after the next check that worked. Alerts were also checked on a Wi-Fi without internet and on one with a sign-in page. The settings were saved to a file after Android had ended FrigateCtrl while the file page was open. Damaged settings, a damaged lock file and both copies of the lock file damaged were each noticed at the start. The fingerprint (a made-up finger) opened the app and a finger that wasn't saved didn't; "Forgot PIN?" with a screen lock on the phone deleted nothing until the screen lock was given. With the largest text and the phone on its side, "Forgot PIN?" (German and French) and the question about damaged settings (German) were scrolled to the end, logging out (German) fitted, and a day in the last week of the calendar was chosen. **Only with unit tests:** a change that Frigate takes for some of several events. **Not tried:** a real finger, "Forgot PIN?" on a real phone with a screen lock, secure storage that is busy while the lock is turned off, a phone with full storage, and a real Frigate server.
 
 ### Fixed
 - When Frigate refuses "Mark reviewed" or doesn't answer, the event goes back to what Frigate has. Before, a message came, but the list kept the change.
@@ -14,6 +16,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - When the app lock is turned off while the phone's secure storage is busy, the saved sign-in could stay locked with a key that was then deleted, so that you had to sign in again. Found by reading the code. Now the lock stays on and says so.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
 - After a wrong PIN, some of the keys you had pressed lost their background.
+- With very large text, or with the phone on its side, a question whose text or title doesn't fit can be scrolled. Its last words were cut off. On its side, a question is wider too, so more of it is in sight.
+- With very large text, a question's long button and "Cancel" could overlap, so that a tap could land on the wrong one. They now stand under each other, apart.
+- With the phone on its side, the last weeks of the calendar can be scrolled to. They were under the buttons.
+- **When the phone changes between light and dark, FrigateCtrl stays where you are.** The page started again: an open question or the calendar closed, typed text was gone, the History went back from the day you had chosen to today, and a playing camera connected anew.
 
 ## v3.20.5 (2026-12-26)
 
