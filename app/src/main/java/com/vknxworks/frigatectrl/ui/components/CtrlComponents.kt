@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.window.DialogProperties
 import com.vknxworks.frigatectrl.ui.theme.islandToggle
 import com.vknxworks.frigatectrl.ui.theme.islandTrack
 import com.vknxworks.frigatectrl.ui.theme.islandBar
@@ -536,7 +537,9 @@ fun CtrlAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = Modifier.border(1.dp, CtrlColors.Outline, CtrlShape.Hero),
+        modifier = (if (low) Modifier.padding(horizontal = 16.dp) else Modifier).border(1.dp, CtrlColors.Outline, CtrlShape.Hero),
+        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        properties = DialogProperties(usePlatformDefaultWidth = !low),
         dismissButton = dismissButton,
         icon = icon.takeUnless { low },
         title = title.takeUnless { low },
