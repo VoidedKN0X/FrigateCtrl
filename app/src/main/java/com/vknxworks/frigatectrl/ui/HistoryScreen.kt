@@ -574,7 +574,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
                 }) { Text(stringResource(R.string.go), color = CtrlColors.AccentText) }
             },
             dismissButton = { TextButton({ showDate = false }) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
-        ) { DatePicker(dp, colors = DatePickerDefaults.colors(containerColor = CtrlColors.Surface)) }
+        ) { DatePicker(dp, Modifier.verticalScroll(rememberScrollState()), colors = DatePickerDefaults.colors(containerColor = CtrlColors.Surface)) }
     }
 }
 
