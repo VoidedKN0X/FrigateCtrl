@@ -39,6 +39,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Server exports**: export a range from the History timeline (real time or 25× time-lapse) on your Frigate server, follow its progress right there (with a percentage on Frigate 0.18 and newer) and save it to your gallery when it's ready; play, save, share, rename or delete exports from the Exports tab
 - **Camera switches**: camera on/off, detection, recording, snapshots, audio detection and notifications
 - **System health**: CPU, GPU, memory, detector speed, camera FPS and disk usage
+- **Short vibrations** when you switch tabs, flip a switch, steer a camera or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android. The ticks while you scrub through History have a switch of their own (**Haptic ticks**)
 - **English, Dutch, French and German**, following your phone's language
 - **App lock** with its own PIN and optional fingerprint unlock; your login stays encrypted while the app is locked
 - **Hide in screenshots** and **Hide in recent apps** switches keep your cameras out of screenshots, screen recordings and the recent-apps preview when you turn them on
@@ -227,7 +228,7 @@ FrigateCtrl is free and open source. If it's useful to you, tap **Support Frigat
 
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same Ctrl / Pulse design, in dark and light. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design, in dark and light. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
