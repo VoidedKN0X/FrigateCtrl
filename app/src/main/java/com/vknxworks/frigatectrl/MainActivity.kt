@@ -28,6 +28,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
@@ -104,8 +105,8 @@ class MainActivity : FragmentActivity() {
         // Opened anew: a sign-in Frigate refused before may be sent once more.
         if (savedInstanceState == null || !openedBefore) App.api.allowSignIn()
         openedBefore = true
-        // Follows the phone's dark / light setting (the activity restarts when it changes): transparent bars over
-        // the app's own background, light icons in dark mode and dark icons in light mode, edge to edge.
+        // Follows the phone's dark / light setting: transparent bars over the app's own background, light icons in
+        // dark mode and dark icons in light mode, edge to edge.
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         CtrlColors.palette = if (dark) CtrlColors.Dark else CtrlColors.Light
         enableEdgeToEdge(
@@ -131,6 +132,13 @@ class MainActivity : FragmentActivity() {
             DeepLinks.handle(this, intent)
         }
         setContent {
+            // Follows the phone's dark theme without starting the page again: what was typed or open stays.
+            val night = isSystemInDarkTheme()
+            DisposableEffect(night) {
+                val bars = if (night) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose { }
+            }
             FrigateTheme {
                 PulseStatusBarHost(LocalCtrlColors.current.isDark) {
                     // "Hide in screenshots" (off by default, independent of the app lock). Sign-in, the lock screen and
