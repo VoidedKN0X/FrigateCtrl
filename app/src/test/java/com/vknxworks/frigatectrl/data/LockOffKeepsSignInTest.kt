@@ -21,6 +21,7 @@ class LockOffKeepsSignInTest {
         override fun isOld(encoded: String) = false
         override fun pause() = Unit
     }, object : Sealer {
+        override val isOn get() = vault.enabled
         override val isOpen get() = vault.isOpen
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault.seal(plain)

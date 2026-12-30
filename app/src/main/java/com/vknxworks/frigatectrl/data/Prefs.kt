@@ -3,6 +3,7 @@ package com.vknxworks.frigatectrl.data
 import android.content.Context
 import com.vknxworks.frigatectrl.data.lock.TwicePrefs
 import com.vknxworks.frigatectrl.data.lock.LockVault
+import com.vknxworks.frigatectrl.data.lock.SealNow
 
 /** Saved server settings. Password and token are encrypted with an Android Keystore key, see [KeystoreCrypto]. */
 class Prefs(context: Context, private val vault: LockVault) {
@@ -17,6 +18,7 @@ class Prefs(context: Context, private val vault: LockVault) {
         set(v) = sp.edit().putString("username", v).apply()
 
     private val texts = SavedTexts(KeystoreCrypto, object : Sealer {
+        override val isOn get() = vault.enabled
         override val isOpen get() = vault.isOpen
         override fun isSealed(plain: String) = LockVault.isSealed(plain)
         override fun seal(plain: String) = vault.seal(plain)
@@ -40,8 +42,9 @@ class Prefs(context: Context, private val vault: LockVault) {
     /** A new sign-in. Throws when it can't be saved; the one from before then stays. */
     @Synchronized
     fun saveLogin(password: String, token: String) {
-        val p = texts.write(password, sealing)
-        val t = texts.write(token, sealing)
+        val seal = sealNow()
+        val p = texts.write(password, seal)
+        val t = texts.write(token, seal)
         check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).remove(REFUSED).remove(REFUSED_TOLD).commit()) { "not saved" }
     }
 
@@ -58,13 +61,14 @@ class Prefs(context: Context, private val vault: LockVault) {
     /** A newer token for the same sign-in. While locked nothing is saved (the old one stays). */
     @Synchronized
     fun saveToken(token: String) {
-        val t = runCatching { texts.write(token, sealing) }.getOrNull() ?: return
+        val t = runCatching { texts.write(token, sealNow()) }.getOrNull() ?: return
         sp.edit().putString(TOKEN, t).apply()
     }
 
-    /** Both texts again, sealed or not as [seal] says; all or nothing, and what can't be opened stays as it is. */
+    /** Both texts again, sealed or not as [sealed] says once it is this one's turn; all or nothing, and what can't be opened stays as it is. */
     @Synchronized
-    private fun sealAgain(seal: Boolean, more: android.content.SharedPreferences.Editor.() -> Unit = {}) {
+    private fun sealAgain(sealed: () -> Boolean = { sealNow() }, more: android.content.SharedPreferences.Editor.() -> Unit = {}) {
+        val seal = sealed()
         val p = texts.again(saved(PASSWORD), seal)
         val t = texts.again(saved(TOKEN), seal)
         check(sp.edit().putString(PASSWORD, p).putString(TOKEN, t).apply(more).commit()) { "not saved" }
@@ -72,6 +76,9 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     /** The login is also encrypted with the app lock's key (the lock is on and alerts while locked are off). */
     private val sealing: Boolean get() = vault.enabled && !alertsWhileLocked
+
+    /** The same for whoever writes the login, also while the lock is being turned off. Asked only under this class's own lock. */
+    private val sealNow = SealNow { sealing }
 
     /**
      * "Alerts while locked": with the app lock on, the login stays encrypted with the phone's key only, so the
@@ -83,7 +90,7 @@ class Prefs(context: Context, private val vault: LockVault) {
 
     /** False when the login couldn't be written the other way just now; nothing changed then. */
     fun changeAlertsWhileLocked(on: Boolean): Boolean =
-        on == alertsWhileLocked || runCatching { sealAgain(seal = vault.enabled && !on) { putBoolean(ALERTS, on) } }.isSuccess
+        on == alertsWhileLocked || runCatching { sealAgain({ sealNow { vault.enabled && !on } }) { putBoolean(ALERTS, on) } }.isSuccess
 
     /** The background check can't read the login right now (sealed with the app lock, and locked). */
     val loginSealedAway: Boolean get() = sealing && !vault.isOpen
@@ -93,14 +100,14 @@ class Prefs(context: Context, private val vault: LockVault) {
      * stopped between setting up the lock and encrypting the login) is encrypted with it now, and one made with a key
      * from an earlier version gets a new one. What can't be opened stays as it is.
      */
-    fun sealIfNeeded() = sealAgain(sealing)
+    fun sealIfNeeded() = sealAgain()
 
     /**
      * Without the app lock, or with "alerts while locked": a login made with a key from an earlier version is saved again
      * with a new one while the old key still works. Off the main thread.
      */
     fun renewKeys() {
-        if (!sealing) runCatching { sealAgain(seal = false) }
+        if (!sealing) runCatching { sealAgain() }
     }
 
     /**
@@ -108,7 +115,7 @@ class Prefs(context: Context, private val vault: LockVault) {
      * forgets that key. Throws, with the lock still on, when the login can't be saved now or the app locked.
      */
     fun turnLockOff() {
-        vault.turnOff(sealAgain = ::sealIfNeeded) { sealAgain(seal = false) }
+        sealNow.turnOff(vault, sealAgain = ::sealIfNeeded) { sealAgain() }
         // The choice only applies while the lock is on: turning the lock on again starts from the most secure.
         sp.edit().remove(ALERTS).commit()
     }
