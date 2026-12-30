@@ -91,7 +91,7 @@
     <string name="lock_choose_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to log out and log in again.</string>
     <string name="lock_migrate_intro">PINs now need at least %1$d digits, different from your phone\'s PIN. Your login is encrypted with it while the app is locked.</string>
     <string name="lock_app_subtitle">Ask for an app PIN (and optionally your fingerprint) when opening FrigateCtrl. While locked, your login stays encrypted with the PIN, and no camera is shown or streamed.</string>
-    <string name="privacy_footer">FrigateCtrl has no analytics or tracking. It only talks to your own Frigate server.</string>
+    <string name="privacy_footer">FrigateCtrl has no analytics or tracking. It only talks to your own Frigate server and, for two-way talk, the STUN and TURN servers in its settings.</string>
 
     <!-- Moved from code -->
     <string name="tab_cameras">Cameras</string>

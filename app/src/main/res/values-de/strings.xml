@@ -92,7 +92,7 @@
     <string name="lock_choose_intro">Mindestens %1$d Ziffern, anders als die PIN deines Handys. Wenn du sie vergisst, kommst du nur durch Abmelden und erneutes Anmelden wieder hinein.</string>
     <string name="lock_migrate_intro">PINs brauchen jetzt mindestens %1$d Ziffern und müssen sich von der PIN deines Handys unterscheiden. Solange die App gesperrt ist, ist deine Anmeldung damit verschlüsselt.</string>
     <string name="lock_app_subtitle">Beim Öffnen von FrigateCtrl eine App-PIN (und optional deinen Fingerabdruck) verlangen. Solange gesperrt, bleibt deine Anmeldung mit der PIN verschlüsselt und keine Kamera wird angezeigt oder gestreamt.</string>
-    <string name="privacy_footer">FrigateCtrl hat keine Analysen und kein Tracking. Die App spricht nur mit deinem eigenen Frigate-Server.</string>
+    <string name="privacy_footer">FrigateCtrl hat keine Analysen und kein Tracking. Die App spricht nur mit deinem eigenen Frigate-Server und, fürs Gegensprechen, mit den STUN- und TURN-Servern aus dessen Einstellungen.</string>
 
     <!-- Moved from code -->
     <string name="tab_cameras">Kameras</string>

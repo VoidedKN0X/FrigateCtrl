@@ -88,7 +88,7 @@
     <string name="lock_choose_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je hem vergeet, kom je alleen terug binnen door je af te melden en opnieuw aan te melden.</string>
     <string name="lock_migrate_intro">Een pincode moet nu minstens %1$d cijfers hebben, anders dan de pincode van je telefoon. Je login wordt ermee versleuteld zolang de app vergrendeld is.</string>
     <string name="lock_app_subtitle">Vraag een app-pincode (en eventueel je vingerafdruk) bij het openen van FrigateCtrl. Zolang de app vergrendeld is, blijft je login versleuteld met de pincode en wordt er geen camera getoond of gestreamd.</string>
-    <string name="privacy_footer">FrigateCtrl heeft geen analytics of tracking. Het praat alleen met je eigen Frigate-server.</string>
+    <string name="privacy_footer">FrigateCtrl heeft geen analytics of tracking. Het praat alleen met je eigen Frigate-server en, voor terugpraten, met de STUN- en TURN-servers uit de instellingen ervan.</string>
 
     <!-- Moved from code -->
     <string name="tab_cameras">Camera\'s</string>
