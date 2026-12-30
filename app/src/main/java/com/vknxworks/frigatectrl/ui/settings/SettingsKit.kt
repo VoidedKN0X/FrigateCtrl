@@ -173,7 +173,9 @@ fun <T> GroupChoice(
 ) {
     var open by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second.orEmpty()
-    GroupRow(title, null, icon, onClick = { open = true }) {
+    // With large text the choice stands under its name: beside it, both were broken inside their words.
+    if (com.vknxworks.frigatectrl.ui.components.largeText()) GroupRow(title, current, icon, showChevron = true, onClick = { open = true })
+    else GroupRow(title, null, icon, onClick = { open = true }) {
         Text(current.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(6.dp))
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(20.dp), tint = CtrlColors.Muted)
