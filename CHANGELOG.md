@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
-- **Turning the app lock off can't lose the saved sign-in any more.** If Frigate gave FrigateCtrl a new session in the moment the lock went off, the sign-in could be saved with the lock's key, which is deleted right after. At the next start you had to sign in again.
+- **Turning the app lock off can't lose the session any more.** If Frigate gave FrigateCtrl a new session in the moment the lock went off, it could be saved with the lock's key, which is deleted right after; FrigateCtrl then had to sign in once more by itself. Found by reading the code.
 - **If this phone can't open the saved password any more, a notification says that alerts have stopped.** Until now the checks in the background just found nothing, without a word. It can happen when the phone's secure storage loses its keys, for example after a system update.
 - With large text, more of these is shown before it's cut off: the names of settings and the headings above them.
 
