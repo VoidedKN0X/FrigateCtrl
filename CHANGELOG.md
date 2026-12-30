@@ -14,7 +14,7 @@ Not checked on a phone yet.
 - **With large text, the Health page can be read.** The cameras' names were broken letter by letter beside their numbers. Names now stand above their numbers, there and in an event's details.
 - With large text, more of these is shown before it's cut off: events, exports and faces, the names of settings, and the headings above them.
 - The privacy line in the settings also names the STUN and TURN servers from your Frigate's settings, which two-way talk connects to.
-- An event list that was replaced by a newer one while it loaded could show an error for a moment.
+- Loading the cameras or a recording anew while the last load was still running could show an error for a moment.
 
 ## v3.20.6 (2026-12-29)
 
