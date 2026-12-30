@@ -1,6 +1,7 @@
 package com.vknxworks.frigatectrl.ui
 
 import androidx.compose.foundation.verticalScroll
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -326,11 +327,11 @@ private fun ExportRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 e.name.ifBlank { AlertNotifier.cameraLabel(e.camera) }, fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = linesAt(2), overflow = TextOverflow.Ellipsis,
             )
             Text(
                 "${AlertNotifier.cameraLabel(e.camera)} · ${if (e.date > 0) fmt.format(Date((e.date * 1000).toLong())) else ""}",
-                style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CtrlStatusDot(if (e.inProgress) CtrlColors.AccentText else CtrlColors.Inactive)

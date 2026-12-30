@@ -51,6 +51,7 @@ import com.vknxworks.frigatectrl.ui.components.CtrlHeroCard
 import com.vknxworks.frigatectrl.ui.components.CtrlProgress
 import com.vknxworks.frigatectrl.ui.components.CtrlSectionLabel
 import com.vknxworks.frigatectrl.ui.components.CtrlStatusDot
+import com.vknxworks.frigatectrl.ui.components.largeText
 import com.vknxworks.frigatectrl.ui.theme.CtrlColors
 import com.vknxworks.frigatectrl.ui.theme.CtrlFonts
 import com.vknxworks.frigatectrl.ui.theme.CtrlType
@@ -235,7 +236,10 @@ private fun OverviewCard(service: JSONObject?, s: JSONObject) {
             }
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+    if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatCard(stringResource(R.string.health_camera_fps), fmt1(s.optDouble("camera_fps", 0.0)))
+        StatCard(stringResource(R.string.health_skipped), fmt1(s.optDouble("skipped_fps", 0.0)))
+    } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         StatCard(stringResource(R.string.health_camera_fps), fmt1(s.optDouble("camera_fps", 0.0)), Modifier.weight(1f))
         StatCard(stringResource(R.string.health_skipped), fmt1(s.optDouble("skipped_fps", 0.0)), Modifier.weight(1f))
     }
@@ -260,8 +264,15 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun StatRow(label: String, value: String, warn: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp)) {
-        Text(label.replaceFirstChar { it.uppercase() }, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        Text(value, style = CtrlType.Mono, color = if (warn) Status.detection else CtrlColors.Muted)
+        val name = label.replaceFirstChar { it.uppercase() }
+        val valueColor = if (warn) Status.detection else CtrlColors.Muted
+        if (largeText()) Column(Modifier.weight(1f)) {
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(value, style = CtrlType.Mono, color = valueColor)
+        } else {
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(value, style = CtrlType.Mono, color = valueColor)
+        }
         Spacer(Modifier.width(10.dp))
         CtrlStatusDot(if (warn) Status.detection else CtrlColors.AccentText)
     }
@@ -277,7 +288,10 @@ private fun Meter(label: String, percent: Double?, detail: String? = null) {
         else -> CtrlColors.ProgressFill
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (largeText()) {
+            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(detail ?: "${fmt1(p)} %", style = CtrlType.Mono, color = CtrlColors.Muted)
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(detail ?: "${fmt1(p)} %", style = CtrlType.Mono, color = CtrlColors.Muted)
         }

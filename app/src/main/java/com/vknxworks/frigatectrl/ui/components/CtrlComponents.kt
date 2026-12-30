@@ -105,10 +105,18 @@ fun Modifier.topDivider(color: Color = CtrlColors.Divider): Modifier = drawBehin
     drawLine(color, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
 }
 
+/** True with large text, where a name and its value no longer fit beside each other. */
+@Composable
+fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+
+/** How many lines a text may take: [normal], and more with large text, where one line shows only its beginning. */
+@Composable
+fun linesAt(normal: Int): Int = if (largeText()) normal + 2 else normal
+
 /** Mono, upper-case section label ("PRIVACY", "CAMERAS · 4"). */
 @Composable
 fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
 }
 
 /** "FRIGATE/CTRL" with the slash in the accent colour. */
@@ -280,7 +288,7 @@ fun CtrlHeroCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     label, style = CtrlType.Label, fontWeight = FontWeight.SemiBold, color = CtrlColors.Text,
-                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
                 )
                 if (trailingLabel != null) Text(
                     trailingLabel, style = CtrlType.Label, fontWeight = FontWeight.SemiBold,

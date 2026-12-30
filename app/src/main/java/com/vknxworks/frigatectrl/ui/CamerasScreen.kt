@@ -1,6 +1,7 @@
 package com.vknxworks.frigatectrl.ui
 
 import androidx.compose.foundation.verticalScroll
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -345,7 +346,7 @@ private fun Header(host: String, cameraCount: Int?, alertCount: Int, onYou: () -
         Text(
             listOfNotNull(host, camsText, alertsText).joinToString(stringResource(R.string.list_separator)),
             style = CtrlType.Mono, color = CtrlColors.Muted,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
         )
         if (App.prefs.isHttp) NotEncryptedBadge(Modifier.padding(top = 2.dp))
     }

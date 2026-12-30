@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.coroutineScope
 import android.content.res.Configuration
@@ -828,11 +829,11 @@ private fun EventsList(
                             fontSize = 16.sp,
                             fontWeight = if (r.reviewed) FontWeight.Normal else FontWeight.Medium,
                             color = if (r.reviewed) CtrlColors.Muted else CtrlColors.Text,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             stringResource(R.string.event_time_duration, fmt.format(Date((r.start * 1000).toLong())), dur),
-                            style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CtrlStatusDot(if (r.reviewed) CtrlColors.Inactive else dotColor)

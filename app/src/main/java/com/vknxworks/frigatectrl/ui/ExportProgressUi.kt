@@ -114,7 +114,7 @@ fun ExportWatchBar(watch: WatchedExport, onDismiss: () -> Unit) {
                         else -> saving?.let { stringResource(R.string.export_downloading_percent, (it * 100).toInt()) } ?: exportProgressLabel(p)
                     },
                     color = if (progress is ExportProgress.Failed) CtrlColors.Error else CtrlColors.Text,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp,
+                    maxLines = 6, overflow = TextOverflow.Ellipsis, fontSize = 14.sp,
                 )
             }
             val ready = item?.takeIf { progress == ExportProgress.Ready }

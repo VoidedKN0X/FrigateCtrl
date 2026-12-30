@@ -2,6 +2,8 @@ package com.vknxworks.frigatectrl.ui
 
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import com.vknxworks.frigatectrl.ui.components.largeText
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -306,16 +308,16 @@ private fun ObjectRow(o: TrackedObject, thumbBase: String?, onClick: () -> Unit)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 listOfNotNull(prettyLabel(o.label), o.subLabel, o.plate?.takeIf { it != o.subLabel }).joinToString(" · "),
-                style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium, color = CtrlColors.Text, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
             )
-            Text(AlertNotifier.cameraLabel(o.camera), style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(AlertNotifier.cameraLabel(o.camera), style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     timeText(o.start),
                     o.score?.let { stringResource(R.string.explore_score, (it * 100).toInt().coerceIn(0, 100)) },
                     if (o.end == null) stringResource(R.string.explore_in_progress) else null,
                 ).joinToString(stringResource(R.string.list_separator)),
-                style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -354,7 +356,10 @@ private fun ObjectSheet(o: TrackedObject, onDismiss: () -> Unit, onHistory: () -
 
 @Composable
 private fun DetailLine(name: String, value: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    if (largeText()) Column(Modifier.fillMaxWidth()) {
+        Text(name.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted)
+        Text(value, style = CtrlType.Mono, color = CtrlColors.Text)
+    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Text(name.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.width(110.dp))
         Text(value, style = CtrlType.Mono, color = CtrlColors.Text, modifier = Modifier.weight(1f))
     }

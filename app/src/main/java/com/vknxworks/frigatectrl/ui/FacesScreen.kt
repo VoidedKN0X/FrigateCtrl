@@ -64,6 +64,7 @@ import com.vknxworks.frigatectrl.data.FaceAttempt
 import com.vknxworks.frigatectrl.data.FaceLibrary
 import com.vknxworks.frigatectrl.data.Faces
 import com.vknxworks.frigatectrl.sideInsets
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.components.CtrlAlertDialog
 import com.vknxworks.frigatectrl.ui.components.CtrlBottomSheet
 import com.vknxworks.frigatectrl.ui.components.CtrlListRow
@@ -308,7 +309,7 @@ private fun Overview(lib: FaceLibrary, onPerson: (String) -> Unit, onAttempt: (F
                 val caption = attemptCaption(a) ?: stringResource(R.string.faces_unknown)
                 Column(Modifier.clickable { onAttempt(a) }.semantics(mergeDescendants = true) { contentDescription = caption }) {
                     FacePicture(Faces.TRAIN, a.file, Modifier.fillMaxWidth().aspectRatio(1f))
-                    Text(caption, style = CtrlType.Mono, color = if (a.guess != null) CtrlColors.Text else CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    Text(caption, style = CtrlType.Mono, color = if (a.guess != null) CtrlColors.Text else CtrlColors.Muted, maxLines = linesAt(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -332,7 +333,7 @@ private fun FaceGrid(files: List<String>, folder: String, empty: String, caption
             val description = stringResource(R.string.faces_picture_of, folder)
             Column(Modifier.clickable { onTap(f) }.semantics(mergeDescendants = true) { contentDescription = description }) {
                 FacePicture(folder, f, Modifier.fillMaxWidth().aspectRatio(1f))
-                caption(f)?.let { Text(it, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                caption(f)?.let { Text(it, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
             }
         }
     }

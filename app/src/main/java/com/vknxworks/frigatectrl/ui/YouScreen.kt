@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -171,7 +172,7 @@ fun YouScreen(onBack: () -> Unit, onSettings: () -> Unit, onServer: () -> Unit, 
                     Text(
                         username ?: host.ifBlank { stringResource(R.string.you_not_set) },
                         style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        maxLines = linesAt(1), overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         listOfNotNull(
@@ -180,7 +181,7 @@ fun YouScreen(onBack: () -> Unit, onSettings: () -> Unit, onServer: () -> Unit, 
                         ).joinToString(stringResource(R.string.list_separator)),
                         style = CtrlType.Mono,
                         color = CtrlColors.Muted,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        maxLines = linesAt(2), overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
