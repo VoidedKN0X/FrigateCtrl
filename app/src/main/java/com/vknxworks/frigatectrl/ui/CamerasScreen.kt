@@ -121,6 +121,8 @@ fun CamerasScreen(
                 cameras = App.api.cameras()
                 groups = App.api.groups
                 birdseye = App.api.birdseyeLive
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 signedOut = e is com.vknxworks.frigatectrl.data.AuthException
                 error = e.message ?: texts.getString(R.string.cameras_load_failed)

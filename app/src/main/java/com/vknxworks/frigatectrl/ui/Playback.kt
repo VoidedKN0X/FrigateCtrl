@@ -105,6 +105,8 @@ class Playback(private val context: Context, private val camera: String, private
             val we = min(ws + 3600, floor(now).toLong())
             val segs = try {
                 App.api.recordings(camera, ws.toDouble(), we.toDouble())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 loading = false
                 error = e.message

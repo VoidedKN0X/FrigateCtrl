@@ -30,6 +30,7 @@ import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -751,9 +752,9 @@ private fun EventsList(
             Text(stringResource(R.string.mark_all), color = CtrlColors.AccentText)
         }
     }
-    Row(
+    FlowRow(
         Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         EventFilter.entries.forEach { f ->
             CtrlChip(stringResource(f.label), filter == f, { filter = f })
