@@ -37,6 +37,9 @@ class Prefs(context: Context, private val vault: LockVault) {
     /** There is a saved password, but it can't be opened (now). */
     val passwordUnreadable: Boolean get() = texts.read(saved(PASSWORD)) is Secret.Unreadable
 
+    /** This phone can't open the saved sign-in any more, for good; off the main thread. */
+    val loginLost: Boolean get() = username.isNotBlank() && lost(readPassword(), readToken())
+
     private fun saved(key: String): String? = sp.getString(key, null)
 
     /** A new sign-in. Throws when it can't be saved; the one from before then stays. */

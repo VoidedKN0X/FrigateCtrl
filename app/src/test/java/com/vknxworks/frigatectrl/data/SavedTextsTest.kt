@@ -5,6 +5,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /** The saved password and token must survive a secure storage that fails, byte for byte. */
@@ -117,5 +118,17 @@ class SavedTextsTest {
         assertEquals(Secret.Text(""), texts.read(null))
         assertNotEquals(Secret.Unreadable(false), texts.read(""))
         assertTrue(box.pauses == 0)
+    }
+
+    @Test fun aSignInIsOnlyLostWhenNothingOfItCanBeOpenedForGood() {
+        val gone = Secret.Unreadable(busy = false)
+        val busy = Secret.Unreadable(busy = true)
+        assertTrue(lost(gone, gone))
+        assertTrue(lost(gone, Secret.Text("")))
+        assertFalse(lost(gone, Secret.Text("session")))
+        assertFalse(lost(busy, gone))
+        assertFalse(lost(gone, busy))
+        assertFalse(lost(Secret.Locked, Secret.Locked))
+        assertFalse(lost(Secret.Text("password"), gone))
     }
 }

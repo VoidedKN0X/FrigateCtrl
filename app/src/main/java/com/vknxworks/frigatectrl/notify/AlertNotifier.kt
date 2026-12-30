@@ -172,12 +172,12 @@ object AlertNotifier {
         }
     }
 
-    /** Frigate refused the saved sign-in, so alerts have stopped. No camera or server in it. False: it couldn't be shown. */
+    /** Frigate refused the saved sign-in, or this phone can't open it any more ([lost]), so alerts have stopped. No camera or server in it. False: it couldn't be shown. */
     @android.annotation.SuppressLint("MissingPermission")
-    fun postRefused(context: Context, settings: NotifySettings): Boolean {
+    fun postRefused(context: Context, settings: NotifySettings, lost: Boolean = false): Boolean {
         if (!canPost(context)) return false
         val open = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val text = context.getString(R.string.nt_refused_text)
+        val text = context.getString(if (lost) R.string.error_login_lost else R.string.nt_refused_text)
         val n = NotificationCompat.Builder(context, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))

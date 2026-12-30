@@ -108,7 +108,7 @@ fun Modifier.topDivider(color: Color = CtrlColors.Divider): Modifier = drawBehin
 /** Mono, upper-case section label ("PRIVACY", "CAMERAS · 4"). */
 @Composable
 fun CtrlSectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** "FRIGATE/CTRL" with the slash in the accent colour. */

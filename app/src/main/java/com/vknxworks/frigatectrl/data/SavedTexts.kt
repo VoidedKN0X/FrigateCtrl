@@ -11,6 +11,10 @@ sealed interface Secret {
     data class Unreadable(val busy: Boolean) : Secret
 }
 
+/** The password can't be opened any more, and no session is left to go on with. Not when the secure storage is only busy. */
+internal fun lost(password: Secret, token: Secret): Boolean = password == Secret.Unreadable(busy = false) &&
+    (token == Secret.Unreadable(busy = false) || token == Secret.Text(""))
+
 /** The phone's secure storage, as [KeystoreCrypto] uses it. */
 interface SecretBox {
     fun encrypt(plain: String): String
