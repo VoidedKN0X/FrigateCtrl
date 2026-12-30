@@ -4,7 +4,7 @@ What changed in each FrigateCtrl version. Every release on the [Releases page](h
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v3.20.7 (2026-12-30)
+## v3.20.7 (2026-12-31)
 
 Not checked on a phone yet.
 
@@ -13,6 +13,8 @@ Not checked on a phone yet.
 - **If this phone can't open the saved password any more, a notification says that alerts have stopped.** Until now the checks in the background just found nothing, without a word. It can happen when the phone's secure storage loses its keys, for example after a system update.
 - **With large text, the Health page can be read.** The cameras' names were broken letter by letter beside their numbers. Names now stand above their numbers, there and in an event's details.
 - With large text, more of these is shown before it's cut off: events, exports and faces, the names of settings, and the headings above them.
+- The privacy line in the settings also names the STUN and TURN servers from your Frigate's settings, which two-way talk connects to.
+- An event list that was replaced by a newer one while it loaded could show an error for a moment.
 
 ## v3.20.6 (2026-12-29)
 
