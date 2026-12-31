@@ -429,7 +429,7 @@ private fun CameraTogglesSheet(
             else -> true
         }
     }
-    Column(Modifier.padding(bottom = 24.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         Text(
             stringResource(R.string.camera_settings_title, info?.displayName ?: stringResource(R.string.toggle_camera)), style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 24.dp),

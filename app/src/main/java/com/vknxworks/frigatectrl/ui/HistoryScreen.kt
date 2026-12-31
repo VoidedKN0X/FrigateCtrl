@@ -1,5 +1,6 @@
 package com.vknxworks.frigatectrl.ui
 
+import com.vknxworks.frigatectrl.ui.components.largeText
 import com.vknxworks.frigatectrl.ui.components.linesAt
 import com.vknxworks.frigatectrl.ui.theme.pulseBackground
 import kotlinx.coroutines.coroutineScope
@@ -109,6 +110,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
@@ -411,7 +413,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
             }
             OverlayChip(
                 if (playback.speed == 1f) stringResource(R.string.chip_playback) else stringResource(R.string.chip_playback_speed, speedLabel(playback.speed)),
-                CtrlColors.Accent, Modifier.align(Alignment.TopStart).padding(10.dp),
+                CtrlColors.Accent, Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.statusBarsPadding() else Modifier).padding(10.dp),
             )
             if (zoom.zoomed) OverlayChip(
                 stringResource(R.string.zoom_reset, "%.1f".format(zoom.scale)), null,
@@ -464,7 +466,7 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
         Column(Modifier.fillMaxSize().pulseBackground()) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 video(Modifier.fillMaxSize())
-                Row(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     VideoIconButton(Icons.Outlined.ContentCut, stringResource(R.string.make_clip)) { clipStart = if (clipStart == null) tl.center else null }
                     if (motionSearchOk) {
                         VideoIconButton(Icons.Outlined.ImageSearch, stringResource(R.string.motion_search_title)) { playback.pause(); showMotion = true }
@@ -474,7 +476,9 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
                     VideoIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back_to_live), onClick = onBack)
                 }
             }
-            Column(Modifier.navigationBarsPadding()) { controls() }
+            // With large text they would leave no room for the video.
+            val room = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } * 0.6f
+            Column(if (largeText()) Modifier.heightIn(max = room).verticalScroll(rememberScrollState()).navigationBarsPadding() else Modifier.navigationBarsPadding()) { controls() }
         }
     } else {
         Column(Modifier.fillMaxSize().pulseBackground()) {
@@ -507,15 +511,25 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(16f / 9f)
                     .clip(CtrlShape.Tile).border(1.dp, CtrlColors.Outline, CtrlShape.Tile)
             )
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) { Legend() }
-
             // ---- bottom dock: readout, timeline, transport ----
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)
-                    .clip(CtrlShape.Hero).background(CtrlColors.Surface).border(1.dp, CtrlColors.Outline, CtrlShape.Hero)
-                    .padding(top = 6.dp, bottom = 4.dp),
-            ) {
-                controls()
+            val dock: @Composable () -> Unit = {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)
+                        .clip(CtrlShape.Hero).background(CtrlColors.Surface).border(1.dp, CtrlColors.Outline, CtrlShape.Hero)
+                        .padding(top = 6.dp, bottom = 4.dp),
+                ) {
+                    controls()
+                }
+            }
+            if (largeText()) {
+                // It can be higher than what is left under the video, so it scrolls, with the legend below it.
+                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp)) {
+                    dock()
+                    Legend()
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) { Legend() }
+                dock()
             }
         }
     }
@@ -580,6 +594,10 @@ fun HistoryScreen(camera: String, info: CameraInfo?, onBack: () -> Unit, startAt
     }
 }
 
+/** Large text on a phone held upright, where a row of buttons doesn't fit beside a text. */
+@Composable
+private fun largeAndNarrow(): Boolean = largeText() && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < 600.dp
+
 private fun speedLabel(s: Float) = if (s < 1f) "${s}×" else "${s.toInt()}×"
 
 @Composable
@@ -588,18 +606,8 @@ private fun TimeReadout(t: Double, spp: Double, widthPx: Float, onZoomIn: () -> 
     val fmtTime = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
     val d = Date((t * 1000).toLong())
     val tenths = ((t * 10).toLong() % 10)
-    Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(fmtDate.format(d).uppercase(), color = CtrlColors.Muted, style = CtrlType.Label)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(fmtTime.format(d), fontFamily = CtrlFonts.Mono, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
-                Text(".$tenths", fontFamily = CtrlFonts.Mono, fontSize = 18.sp, color = CtrlColors.Muted,
-                    modifier = Modifier.padding(bottom = 3.dp))
-            }
-        }
+    // Large text needs the whole width for the time, so the zoom stands below it.
+    val zoom: @Composable () -> Unit = {
         Surface(shape = CtrlShape.Control, color = CtrlColors.Raised, border = BorderStroke(1.dp, CtrlColors.ControlOutline)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onZoomOut) { Icon(Icons.Outlined.ZoomOut, stringResource(R.string.zoom_timeline_out), Modifier.size(20.dp)) }
@@ -608,6 +616,21 @@ private fun TimeReadout(t: Double, spp: Double, widthPx: Float, onZoomIn: () -> 
             }
         }
     }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(fmtDate.format(d).uppercase(), color = CtrlColors.Muted, style = CtrlType.Label)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(fmtTime.format(d), fontFamily = CtrlFonts.Mono, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp, maxLines = 1)
+                Text(".$tenths", fontFamily = CtrlFonts.Mono, fontSize = 18.sp, color = CtrlColors.Muted,
+                    modifier = Modifier.padding(bottom = 3.dp))
+            }
+        }
+        if (!largeAndNarrow()) zoom()
+    }
+    if (largeAndNarrow()) Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp), Arrangement.End) { zoom() }
 }
 
 /** Human label for how much time the timeline currently spans. */
@@ -627,13 +650,16 @@ private fun Transport(
     onSpeed: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(
-            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton({ onEvent(false) }) { Icon(Icons.Outlined.SkipPrevious, stringResource(R.string.previous_event)) }
-            StepButton("−10s") { onStep(-10.0) }
-            StepButton("−1s") { onStep(-1.0) }
+        val speedButton: @Composable () -> Unit = {
+            FilledTonalButton(
+                onSpeed, contentPadding = PaddingValues(horizontal = 14.dp), shape = CtrlShape.Control,
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = CtrlColors.Accent, contentColor = CtrlColors.OnAccent),
+                modifier = Modifier.heightIn(min = 36.dp),
+            ) {
+                Text(speedLabel(speed), fontFamily = CtrlFonts.Mono, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+            }
+        }
+        val playButton: @Composable () -> Unit = {
             FilledIconButton(
                 onPlay, Modifier.size(64.dp), shape = RoundedCornerShape(22.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = CtrlColors.Accent, contentColor = CtrlColors.OnAccent),
@@ -641,6 +667,32 @@ private fun Transport(
                 Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.pause else R.string.play),
                     modifier = Modifier.size(30.dp))
             }
+        }
+        if (largeAndNarrow()) {
+            // Large text on a phone held upright: the steps don't fit beside the other buttons.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                IconButton({ onEvent(false) }) { Icon(Icons.Outlined.SkipPrevious, stringResource(R.string.previous_event)) }
+                playButton()
+                speedButton()
+                IconButton({ onEvent(true) }) { Icon(Icons.Outlined.SkipNext, stringResource(R.string.next_event)) }
+            }
+            for (outlined in listOf(false, true)) FlowRow(
+                Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val steps = if (outlined) listOf("−30s" to -30.0, "−0.1s" to -0.1, "+0.1s" to 0.1, "+30s" to 30.0) else listOf("−10s" to -10.0, "−1s" to -1.0, "+1s" to 1.0, "+10s" to 10.0)
+                steps.forEach { (label, by) -> StepButton(label, outlined) { onStep(by) } }
+            }
+            return@Column
+        }
+        Row(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton({ onEvent(false) }) { Icon(Icons.Outlined.SkipPrevious, stringResource(R.string.previous_event)) }
+            StepButton("−10s") { onStep(-10.0) }
+            StepButton("−1s") { onStep(-1.0) }
+            playButton()
             StepButton("+1s") { onStep(1.0) }
             StepButton("+10s") { onStep(10.0) }
             IconButton({ onEvent(true) }) { Icon(Icons.Outlined.SkipNext, stringResource(R.string.next_event)) }
@@ -652,13 +704,7 @@ private fun Transport(
         ) {
             StepButton("−30s", outlined = true) { onStep(-30.0) }
             StepButton("−0.1s", outlined = true) { onStep(-0.1) }
-            FilledTonalButton(
-                onSpeed, contentPadding = PaddingValues(horizontal = 14.dp), shape = CtrlShape.Control,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = CtrlColors.Accent, contentColor = CtrlColors.OnAccent),
-                modifier = Modifier.height(36.dp),
-            ) {
-                Text(speedLabel(speed), fontFamily = CtrlFonts.Mono, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            }
+            speedButton()
             StepButton("+0.1s", outlined = true) { onStep(0.1) }
             StepButton("+30s", outlined = true) { onStep(30.0) }
         }
@@ -670,18 +716,18 @@ private fun StepButton(label: String, outlined: Boolean = false, onClick: () -> 
     val pad = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
     if (outlined) {
         OutlinedButton(
-            onClick, contentPadding = pad, modifier = Modifier.height(36.dp), shape = CtrlShape.Control,
+            onClick, contentPadding = pad, modifier = Modifier.heightIn(min = 36.dp), shape = CtrlShape.Control,
             border = BorderStroke(1.dp, CtrlColors.ControlOutline),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = CtrlColors.Muted),
         ) {
-            Text(label, fontSize = 12.sp, fontFamily = CtrlFonts.Mono)
+            Text(label, fontSize = 12.sp, fontFamily = CtrlFonts.Mono, maxLines = 1)
         }
     } else {
         FilledTonalButton(
-            onClick, contentPadding = pad, modifier = Modifier.height(40.dp), shape = CtrlShape.Control,
+            onClick, contentPadding = pad, modifier = Modifier.heightIn(min = 40.dp), shape = CtrlShape.Control,
             colors = ButtonDefaults.filledTonalButtonColors(containerColor = CtrlColors.Raised, contentColor = CtrlColors.Text),
         ) {
-            Text(label, fontSize = 13.sp, fontFamily = CtrlFonts.Mono, fontWeight = FontWeight.Medium)
+            Text(label, fontSize = 13.sp, fontFamily = CtrlFonts.Mono, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     }
 }
@@ -689,9 +735,9 @@ private fun StepButton(label: String, outlined: Boolean = false, onClick: () -> 
 @Composable
 private fun Legend() {
     val st = Status
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LegendDot(st.recording, stringResource(R.string.toggle_record))
         LegendDot(st.motion, stringResource(R.string.legend_motion))
@@ -899,6 +945,16 @@ private fun ClipBar(
         contentColor = CtrlColors.OnAccent,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
     ) {
+        val buttons: @Composable () -> Unit = {
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp).padding(end = 8.dp), strokeWidth = 2.dp, color = CtrlColors.OnAccent)
+            else {
+                IconButton(onSave) { Icon(Icons.Outlined.Download, stringResource(R.string.save_to_gallery)) }
+                IconButton(onShare) { Icon(Icons.Outlined.Share, stringResource(R.string.share)) }
+                IconButton(onExport) { Icon(Icons.Outlined.CloudUpload, stringResource(R.string.export_on_server)) }
+            }
+            IconButton(onCancel) { Icon(Icons.Outlined.Close, stringResource(R.string.clip_cancel)) }
+        }
+        Column {
         Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.clip_length, len / 60, len % 60), fontWeight = FontWeight.Bold)
@@ -907,13 +963,9 @@ private fun ClipBar(
                     style = CtrlType.Mono,
                 )
             }
-            if (busy) CircularProgressIndicator(Modifier.size(22.dp).padding(end = 8.dp), strokeWidth = 2.dp, color = CtrlColors.OnAccent)
-            else {
-                IconButton(onSave) { Icon(Icons.Outlined.Download, stringResource(R.string.save_to_gallery)) }
-                IconButton(onShare) { Icon(Icons.Outlined.Share, stringResource(R.string.share)) }
-                IconButton(onExport) { Icon(Icons.Outlined.CloudUpload, stringResource(R.string.export_on_server)) }
-            }
-            IconButton(onCancel) { Icon(Icons.Outlined.Close, stringResource(R.string.clip_cancel)) }
+            if (!largeAndNarrow()) buttons()
+        }
+        if (largeAndNarrow()) Row(Modifier.fillMaxWidth().padding(end = 4.dp, bottom = 6.dp), Arrangement.End, Alignment.CenterVertically) { buttons() }
         }
     }
 }

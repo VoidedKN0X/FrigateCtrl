@@ -332,7 +332,7 @@ fun CtrlListRow(
         if (meta != null) Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = CtrlFonts.Grotesk, color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) Text(subtitle, style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) Text(subtitle, style = CtrlType.Mono, fontSize = 11.sp, color = CtrlColors.Muted, maxLines = linesAt(2), overflow = TextOverflow.Ellipsis)
         }
         if (status != null) Text(status, style = CtrlType.Label, letterSpacing = 0.1.sp, color = statusColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (showDot) CtrlStatusDot(statusColor)

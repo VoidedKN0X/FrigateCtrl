@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,8 +29,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -234,27 +238,43 @@ fun LiveView(
             )
         }
         if (mode >= 1 && showNotes) {
-            Column(
-                Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
-                    .clickable { attempt++ }
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Text(stringResource(R.string.snapshot_mode), color = Color.White, fontSize = 12.sp)
-                notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            NoteText {
+                Column(
+                    Modifier.align(Alignment.BottomStart).padding(start = 8.dp, top = NOTE_TOP, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
+                        .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
+                        .clickable { attempt++ }
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(stringResource(R.string.snapshot_mode), color = Color.White, fontSize = 12.sp)
+                    notes.forEach { Text(it, color = Color(0xFFB9C2CE), fontSize = 11.sp) }
+                }
             }
         } else if (audioForcedOff && !muted && !audioNoteDismissed && showNotes) {
-            Column(
-                Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
-                    .clickable { audioNoteDismissed = true }
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Text(stringResource(R.string.live_sound_off_freezes), color = Color.White, fontSize = 12.sp)
+            NoteText {
+                Column(
+                    Modifier.align(Alignment.BottomStart).padding(start = 8.dp, top = NOTE_TOP, bottom = 8.dp, end = NOTE_END).widthIn(max = 320.dp)
+                        .clip(RoundedCornerShape(10.dp)).background(Color(0xCC000000))
+                        .clickable { audioNoteDismissed = true }
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(stringResource(R.string.live_sound_off_freezes), color = Color.White, fontSize = 12.sp)
+                }
             }
         }
     }
 }
+
+/** The notes over the video follow the phone's text size up to 1.3 times: larger, they cover the picture and don't fit on it. */
+@Composable
+private fun NoteText(content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f)), content = content)
+}
+
+/** Room above a note for "LIVE" at the top of the video. */
+private val NOTE_TOP = 44.dp
 
 /** Room at the right of a note for the sound, picture in picture and full screen buttons over the video. */
 private val NOTE_END = 176.dp

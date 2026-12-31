@@ -295,9 +295,10 @@ fun Timeline(
     }
 }
 
-private fun pickStep(spp: Double): TickStep {
-    val minPx = 120.0
-    return tickSteps.firstOrNull { it.major / spp >= minPx } ?: tickSteps.last()
+/** The marks for [spp] seconds per pixel: as many as fit without their times running into each other, at every text size. */
+private fun androidx.compose.ui.unit.Density.pickStep(spp: Double): TickStep {
+    val letter = 10.sp.toPx() * 0.6
+    return tickSteps.firstOrNull { it.major / spp >= maxOf(120.0, letter * if (it.major < 60) 9 else 6) } ?: tickSteps.last()
 }
 
 private fun firstVisible(segs: List<RecordingSegment>, t0: Double): Int {

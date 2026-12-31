@@ -281,7 +281,7 @@ private fun ProfilePicker(
     var busy by remember { mutableStateOf(false) }
     val noneLabel = stringResource(R.string.profile_none)
     com.vknxworks.frigatectrl.ui.components.CtrlBottomSheet(onDismissRequest = { if (!busy) onDismiss() }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text)
             Text(stringResource(R.string.profile_body), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             (listOf<Pair<String?, String>>(null to noneLabel) + state.profiles.map { it.name to it.friendlyName }).forEach { (name, label) ->
