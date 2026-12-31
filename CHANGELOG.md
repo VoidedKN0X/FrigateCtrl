@@ -12,6 +12,9 @@ Not checked on a phone yet.
 - **Turning the app lock off can't lose the session any more.** If Frigate gave FrigateCtrl a new session in the moment the lock went off, it could be saved with the lock's key, which is deleted right after; FrigateCtrl then had to sign in once more by itself. Found by reading the code.
 - **If this phone can't open the saved password any more, a notification says that alerts have stopped.** Until now the checks in the background just found nothing, without a word. It can happen when the phone's secure storage loses its keys, for example after a system update.
 - **With large text, the Health page can be read.** The cameras' names were broken letter by letter beside their numbers. Names now stand above their numbers, there and in an event's details.
+- **With the largest text, the History page can be used.** The time broke in two, and "+30s" was a thin strip at the edge. The steps now have rows of their own, everything under the video scrolls, and the times on the timeline no longer run into each other.
+- **With the phone on its side, a camera's settings and the profiles can be scrolled.** The last switches were below the edge of the screen. The buttons over the video in History no longer reach under the status bar.
+- With large text, a note over the live picture no longer covers "LIVE", and the reason in it can be read to its end.
 - With large text, more of these is shown before it's cut off: events, exports and faces, the names of settings, and the headings above them.
 - The privacy line in the settings also names the STUN and TURN servers from your Frigate's settings, which two-way talk connects to.
 - Loading the cameras or a recording anew while the last load was still running could show an error for a moment.
